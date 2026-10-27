@@ -1,0 +1,27 @@
+[package]
+name = "sil-bench2"
+version = "0.1.0"
+edition = "2021"
+description = "v2 benchmark (docs/v2/PROTOCOL.md): noisy appearance-keyed incident memory vs baselines fed the same onboard-detector stream, unseen layouts, per-seed CSVs"
+license = "MIT"
+
+[lib]
+name = "sil_bench2"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sil-bench2"
+path = "src/main.rs"
+
+[features]
+# E5 old-vs-fixed merge comparison uses `SafetyMemory::with_legacy_merge(bool)`. On by default; build
+# with `--no-default-features` against a safety-memory without that method (E5 then runs the default
+# merge only).
+default = ["legacy-merge"]
+legacy-merge = []
+
+[dependencies]
+safety-memory = { path = "../../components/safety-memory" }
+clearance-guard = { path = "../../components/clearance-guard" }
+brain-os-abi = { path = "../../components/brain-os-abi" }
+reflex-abi = { path = "../../components/reflex-abi" }

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Cognitive Robot OS, v2 system description (QEMU virt AArch64). Specification: not built in this artifact
+  (no Microkit SDK here); statically checked by tools/capcheck/capcheck.py.
+
+  Changes from kernel/reflex.system (kept unchanged for the v1 record):
+    * One rw page shared by all three PDs is replaced by single-writer regions with least privilege:
+        proposal   cognitive rw, guard r          (untrusted input, never mapped into actuation)
+        state      actuation rw, cognitive r, guard r
+        approved   guard rw, actuation r          (seq, command, flags, issued tick, expiry tick, seq copy)
+        telemetry  guard rw, cognitive r          (feedback to the brain)
+      Layout constants: components/reflex-abi/src/v2.rs.
+    * The cognitive/actuation channel is removed: the brain cannot wake actuation.
+    * The guard owns an independent time source (timer IRQ) and decides once per tick; a brain
+      notification never causes a decision. The watchdog deadline is counted in guard ticks.
+    * Priorities: guard 254 > actuation 200 > cognitive 100.
+
+  Timer: the seL4 kernel owns the EL1 physical generic timer (PPI 30). This file gives the guard the
+  virtual generic timer (CNTV, PPI 27). That needs a kernel configuration that leaves CNTV to user
+  level and lets the guard program CNTV_CVAL/CNTV_CTL. The exact device and IRQ number MUST be
+  confirmed against the Microkit SDK board support for qemu_virt_aarch64 before use. The QEMU virt
+  PL031 is an RTC that ticks at 1 Hz, too coarse for a 10 ms watchdog, so it is not used.
+  Within one PD, channel ids and irq ids share one namespace: guard uses 0 and 1 for channels, 2 for the irq.
+
+  Time base: the guard stamps approvals (issued/expiry) and actuation checks them against the same
+  free-running counter CNTVCT_EL0 (reflex_abi::v2::counter_to_tick, 50 ms periods in the PD images),
+  read at EL0; that needs KernelArmExportVCNTUser in the kernel configuration (UNVERIFIED).
+
+  Images: all three are the v2 sources (components/sel4-{memory,guard,actuation}-pd, "v2 specification,
+  not built"); microkit-memory-pd.elf is the cognitive PD with the v2 proposal/state/telemetry setvars.
+
+  Residual: actuation has no timer here; it runs only when the guard notifies it. If the guard stops,
+  actuation stops too and the actuator holds its last command (sim/sil-protocol row g').
+-->
+<system>
+    <memory_region name="proposal"  size="0x1000" />
+    <memory_region name="state"     size="0x1000" />
+    <memory_region name="approved"  size="0x1000" />
+    <memory_region name="telemetry" size="0x1000" />
+
+    <!-- untrusted brain: writes only its proposal; reads state and guard telemetry -->
+    <protection_domain name="cognitive" priority="100" stack_size="0x10_000">
+        <program_image path="microkit-memory-pd.elf" />
+        <map mr="proposal"  vaddr="0x2_000_000_000" perms="rw" cached="true" setvar_vaddr="proposal_vaddr" />
+        <map mr="state"     vaddr="0x2_000_001_000" perms="r"  cached="true" setvar_vaddr="state_vaddr" />
+        <map mr="telemetry" vaddr="0x2_000_003_000" perms="r"  cached="true" setvar_vaddr="telemetry_vaddr" />
+    </protection_domain>
+
+    <!-- guard: highest priority, timer driven, sole writer of approved -->
+    <protection_domain name="guard" priority="254" stack_size="0x10_000">
+        <program_image path="microkit-guard-pd.elf" />
+        <map mr="proposal"  vaddr="0x2_000_000_000" perms="r"  cached="true" setvar_vaddr="proposal_vaddr" />
+        <map mr="state"     vaddr="0x2_000_001_000" perms="r"  cached="true" setvar_vaddr="state_vaddr" />
+        <map mr="approved"  vaddr="0x2_000_002_000" perms="rw" cached="true" setvar_vaddr="approved_vaddr" />
+        <map mr="telemetry" vaddr="0x2_000_003_000" perms="rw" cached="true" setvar_vaddr="telemetry_vaddr" />
+        <!-- independent time source; confirm IRQ against the SDK board support (see header) -->
+        <irq irq="27" id="2" trigger="level" />
+    </protection_domain>
+
+    <!-- actuation: owns the body, sole writer of state, reads approved only -->
+    <protection_domain name="actuation" priority="200" stack_size="0x10_000">
+        <program_image path="microkit-actuation-pd.elf" />
+        <map mr="state"     vaddr="0x2_000_001_000" perms="rw" cached="true" setvar_vaddr="state_vaddr" />
+        <map mr="approved"  vaddr="0x2_000_002_000" perms="r"  cached="true" setvar_vaddr="approved_vaddr" />
+    </protection_domain>
+
+    <!-- guard(id=0) to cognitive(id=1): the guard wakes the brain once per tick. The guard ignores
+         notifications arriving on this channel for its decisions. -->
+    <channel>
+        <end pd="cognitive" id="1" />
+        <end pd="guard" id="0" />
+    </channel>
+    <!-- guard(id=1) to actuation(id=1): a new approval is ready -->
+    <channel>
+        <end pd="guard" id="1" />
+        <end pd="actuation" id="1" />
+    </channel>
+</system>

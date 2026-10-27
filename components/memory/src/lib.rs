@@ -266,21 +266,28 @@ fn normalize_into<const DIM: usize>(src: &[f32; DIM], dst: &mut [f32; DIM]) {
     }
 }
 
-/// Square root that works in `no_std` (without std::f32::sqrt).
-/// Uses Newton-Raphson approximation; on real hardware replaced by FPU instruction.
+/// Square root that works in `no_std`: `libm::sqrtf` (correctly rounded, deterministic, the same
+/// provider `safety-memory` and `clearance-guard` use). Tests and production now run the same code:
+/// previously tests used `f32::sqrt` while production ran a Newton loop with an absolute 1e-7 stop
+/// that returned 1279996.5 for √1e12 (28% error).
 #[inline]
 fn sqrt(x: f32) -> f32 {
-    // In tests (std) use the precise function; on no_std use Newton approximation.
-    #[cfg(test)]
-    {
-        x.sqrt()
+    if x <= 0.0 {
+        return 0.0;
     }
-    #[cfg(not(test))]
-    {
+    libm::sqrtf(x)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The pre-v2 production square root (Newton, absolute stopping test), kept only to show the
+    /// defect the regression test below guards against.
+    fn old_newton_sqrt(x: f32) -> f32 {
         if x <= 0.0 {
             return 0.0;
         }
-        // Newton-Raphson iterations: y = 0.5*(y + x/y)
         let mut y = x;
         for _ in 0..20 {
             let ny = 0.5 * (y + x / y);
@@ -291,11 +298,27 @@ fn sqrt(x: f32) -> f32 {
         }
         y
     }
-}
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+    // Regression (audit neural-memory-sqrt-untested): the shipped sqrt is now the tested one and is
+    // accurate across magnitudes; the old Newton loop was 28% off at 1e12.
+    #[test]
+    fn production_sqrt_accurate_across_magnitudes() {
+        for x in [1e-11f32, 1e-6, 0.5, 2.0, 1e6, 1e12, 1e16, 1e30] {
+            let r = sqrt(x) as f64;
+            let exact = (x as f64).sqrt();
+            assert!(
+                ((r - exact) / exact).abs() < 1e-6,
+                "sqrt({x}) = {r}, exact {exact}"
+            );
+        }
+        assert_eq!(sqrt(0.0), 0.0);
+        assert_eq!(sqrt(-4.0), 0.0);
+        let old = old_newton_sqrt(1e12) as f64;
+        assert!(
+            ((old - 1e6) / 1e6).abs() > 0.2,
+            "old Newton sqrt(1e12) = {old}"
+        );
+    }
 
     fn approx(a: f32, b: f32, eps: f32) -> bool {
         (a - b).abs() < eps

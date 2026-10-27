@@ -1,0 +1,17 @@
+[package]
+name = "sil-protocol"
+version = "0.1.0"
+edition = "2021"
+description = "Executable host model of the v2 three-PD protocol (single-writer regions, timer-driven guard, sequenced approvals) vs the v1 shared page"
+license = "MIT"
+
+[lib]
+name = "sil_protocol"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sil-protocol"
+path = "src/main.rs"
+
+[dependencies]
+reflex-abi = { path = "../../components/reflex-abi" }

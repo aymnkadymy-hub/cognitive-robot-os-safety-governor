@@ -11,3 +11,6 @@ path = "src/lib.rs"
 
 [dependencies]
 safety-memory = { path = "../safety-memory" }
+
+[dev-dependencies]
+proptest = "1"

@@ -10,6 +10,8 @@
 #![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod v2;
+
 /// Size of the shared memory region (one page).
 pub const REGION_SIZE: usize = 0x1000;
 
@@ -29,7 +31,8 @@ pub const HARD_LIMIT: f32 = 1.0;
 
 /// Liveness-based watchdog: if the heartbeat counter did not increment between two checks →
 /// the brain has frozen. Pure deterministic logic, tested on Host.
-/// (A fully independent periodic timer = future improvement via timer-driver PD.)
+/// v1 only: trips on a single unchanged sample and runs only when the brain notifies. The v2 guard
+/// uses the timer-driven [`v2::Watchdog`] with an explicit deadline instead.
 pub fn heartbeat_stalled(current: u64, last_seen: u64) -> bool {
     current == last_seen
 }

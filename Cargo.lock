@@ -84,6 +84,7 @@ dependencies = [
 name = "contextual-guard"
 version = "0.1.0"
 dependencies = [
+ "proptest",
  "safety-memory",
 ]
 
@@ -265,6 +266,9 @@ dependencies = [
 [[package]]
 name = "neural-memory"
 version = "0.1.0"
+dependencies = [
+ "libm",
+]
 
 [[package]]
 name = "neural-safety"
@@ -564,6 +568,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sil-bench2"
+version = "0.1.0"
+dependencies = [
+ "brain-os-abi",
+ "clearance-guard",
+ "reflex-abi",
+ "safety-memory",
+]
+
+[[package]]
 name = "sil-born-cautious"
 version = "0.1.0"
 dependencies = [
@@ -648,6 +662,13 @@ dependencies = [
  "mujoco-pendulum-policy",
  "ood-detector",
  "safety-model",
+]
+
+[[package]]
+name = "sil-protocol"
+version = "0.1.0"
+dependencies = [
+ "reflex-abi",
 ]
 
 [[package]]

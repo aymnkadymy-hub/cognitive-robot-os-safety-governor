@@ -57,19 +57,30 @@ impl<const N: usize> MahalanobisOod<N> {
     }
 
     /// Is the sample out-of-distribution? (`d²` exceeds the threshold.)
+    ///
+    /// **Fail-closed:** equivalent to `!(d² ≤ threshold)`, so a NaN distance (NaN/±∞ feature, overflow
+    /// to ∞−∞) or a NaN threshold counts as **out-of-distribution**. Previously `d² > threshold` was
+    /// false for NaN, so the most extreme sensor fault was treated as familiar.
     pub fn is_ood(&self, x: &[f32; N]) -> bool {
-        self.distance_sq(x) > self.threshold
+        let d2 = self.distance_sq(x);
+        d2.is_nan() || self.threshold.is_nan() || d2 > self.threshold
     }
 
     /// **Safe integration (tighten-only):** if the sample is OOD → maximum tightening (`floor`),
     /// otherwise → `base_bound` unchanged.
     /// Result is **always ≤ `base_bound`** ⇒ no relaxation ⇒ preserves the containment invariant
-    /// and the kernel proof.
+    /// and the kernel proof. Fail-closed on specials: on OOD with a NaN `floor` the result is `0.0`
+    /// (`base.min(NaN)` would have returned `base`); a NaN `base_bound` is returned as `0.0`.
     pub fn tighten_if_ood(&self, x: &[f32; N], base_bound: f32, floor: f32) -> f32 {
+        let base = if base_bound.is_nan() { 0.0 } else { base_bound };
         if self.is_ood(x) {
-            base_bound.min(floor)
+            if floor.is_nan() {
+                base.min(0.0)
+            } else {
+                base.min(floor)
+            }
         } else {
-            base_bound
+            base
         }
     }
 }
@@ -112,6 +123,31 @@ mod tests {
         let d = det();
         assert_eq!(d.tighten_if_ood(&[5.0, 6.0], 1.0, 0.05), 0.05); // OOD → floor
         assert_eq!(d.tighten_if_ood(&[2.0, 3.0], 1.0, 0.05), 1.0); // in-distribution → unchanged
+    }
+
+    // Regression (audit nan-fails-open / ood-harness-vacuous-and-out-of-range): a NaN or ±∞ feature
+    // gave d² = NaN, `NaN > thr` was false ⇒ in-distribution ⇒ base bound unchanged. Now OOD ⇒ floor.
+    #[test]
+    fn non_finite_features_are_ood() {
+        let d = det();
+        for x in [
+            [f32::NAN, 2.0],
+            [1.0, f32::INFINITY],
+            [f32::NEG_INFINITY, 2.0],
+            [f32::MAX, f32::MAX], // overflow ⇒ ∞ ⇒ OOD
+        ] {
+            assert!(d.is_ood(&x), "{x:?} must be OOD");
+            assert_eq!(
+                d.tighten_if_ood(&x, 1.0, 0.05),
+                0.05,
+                "{x:?} must tighten to floor"
+            );
+        }
+        // NaN threshold ⇒ always OOD (no comparison can certify the sample).
+        let nan_thr = MahalanobisOod::new([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0]], f32::NAN);
+        assert!(nan_thr.is_ood(&[0.0, 0.0]));
+        // NaN floor on OOD ⇒ stop, not the base bound.
+        assert_eq!(d.tighten_if_ood(&[f32::NAN, 0.0], 1.0, f32::NAN), 0.0);
     }
 
     // Golden bit fingerprint for determinism (detector has no transcendentals ⇒ bit-identical
@@ -184,7 +220,40 @@ mod proptests {
         )
     }
 
+    /// The instance deployed in `sel4-guard-pd` (constants copied from its `OOD_*` consts, fitted in
+    /// `sim/sil-ood`): N = 3, χ²₀.₉₉(3) threshold.
+    fn deployed() -> MahalanobisOod<3> {
+        MahalanobisOod::new(
+            [0.044904873, 0.007411593, 0.018937042],
+            [
+                [467.52313, 0.0, 0.0],
+                [0.0, 6693.6, 0.0],
+                [0.0, 0.0, 9509.354],
+            ],
+            11.345,
+        )
+    }
+    const DEPLOYED_FLOOR: f32 = 0.1;
+
+    /// Edge-biased f32 for robustness properties: NaN, ±∞, ±0, subnormals, huge values, any bits.
+    fn any_f32() -> impl Strategy<Value = f32> {
+        prop_oneof![
+            Just(f32::NAN),
+            Just(f32::INFINITY),
+            Just(f32::NEG_INFINITY),
+            Just(0.0f32),
+            Just(-0.0f32),
+            Just(f32::MIN_POSITIVE / 2.0),
+            Just(f32::MAX),
+            -1.0e30f32..1.0e30,
+            -1.0f32..1.0,
+            any::<f32>(),
+        ]
+    }
+
     proptest! {
+        #![proptest_config(ProptestConfig::with_cases(4096))]
+
         /// With positive diagonal Σ⁻¹: d² ≥ 0 and finite for any finite sample.
         #[test]
         fn distance_sq_nonneg_for_psd(
@@ -209,6 +278,49 @@ mod proptests {
             let out = det.tighten_if_ood(&x, base, floor);
             prop_assert!(out <= base + 1e-6, "OOD gate raised the bound: {out} > {base}");
         }
+
+        /// **The gate actually tightens (non-vacuous), on the deployed N = 3 instance, for every f32
+        /// feature vector:** `is_ood(x) ⇔ !(d²(x) ≤ thr)`, and then the output is exactly
+        /// `min(base, floor)`; otherwise it is `base`. Any non-finite feature ⇒ OOD ⇒ floor.
+        #[test]
+        fn deployed_gate_tightens_when_ood(
+            x0 in any_f32(), x1 in any_f32(), x2 in any_f32(),
+            base in 0.0f32..2.0,
+        ) {
+            let det = deployed();
+            let x = [x0, x1, x2];
+            let ood = det.is_ood(&x);
+            let d2 = det.distance_sq(&x);
+            prop_assert_eq!(ood, d2.is_nan() || d2 > 11.345);
+            if x.iter().any(|v| !v.is_finite()) {
+                prop_assert!(ood, "non-finite feature {x:?} not flagged OOD");
+            }
+            let out = det.tighten_if_ood(&x, base, DEPLOYED_FLOOR);
+            if ood {
+                prop_assert_eq!(out, base.min(DEPLOYED_FLOOR));
+            } else {
+                prop_assert_eq!(out, base);
+            }
+            prop_assert!(out <= base && out.is_finite());
+        }
+
+        /// Robustness over every f32 (detector constants, features, base, floor): the output never
+        /// exceeds a non-NaN base and is never NaN.
+        #[test]
+        fn tighten_if_ood_never_raises_any_f32(
+            m in uniform3(any_f32()),
+            s0 in any_f32(), s1 in any_f32(), s2 in any_f32(),
+            thr in any_f32(),
+            x in uniform3(any_f32()),
+            base in any_f32(), floor in any_f32(),
+        ) {
+            let det = MahalanobisOod::new(m, [[s0, 0.0, 0.0], [0.0, s1, 0.0], [0.0, 0.0, s2]], thr);
+            let out = det.tighten_if_ood(&x, base, floor);
+            prop_assert!(!out.is_nan(), "NaN output");
+            if !base.is_nan() {
+                prop_assert!(out <= base, "raised the bound: {out} > {base}");
+            }
+        }
     }
 }
 
@@ -230,11 +342,9 @@ mod kani_proofs {
         let x = [kani::any::<f32>(), kani::any::<f32>()];
         let base: f32 = kani::any();
         let floor: f32 = kani::any();
-        // (μ, Σ⁻¹) are fitted offline and features are normalised ([cos,sin]∈[-1,1]); we
-        // constrain inputs to a finite bounded range (covering all finite values) so that the
-        // O(N²) sum does not overflow to ∞ producing NaN — this is the physical operating range.
-        // The safety invariant (out ≤ base) holds for any input anyway; the bound is modelling,
-        // not a precondition.
+        // Inputs are bounded to |·| ≤ 1e3 to keep the solver tractable; this does NOT cover all
+        // finite values. The non-finite / overflow cases are covered by the proptest
+        // `tighten_if_ood_never_raises_any_f32` and by `proof_deployed_ood_implies_floor`.
         kani::assume(mean[0].abs() <= 1.0e3 && mean[1].abs() <= 1.0e3);
         kani::assume(
             s[0][0].abs() <= 1.0e3
@@ -248,6 +358,30 @@ mod kani_proofs {
         let out = det.tighten_if_ood(&x, base, floor);
         // Result is either base (in-distribution) or min(base,floor) ⇒ ≤ base always.
         assert!(out <= base);
+    }
+
+    /// Proof (non-vacuous): for the deployed N = 3 constants and **any** f32 feature vector (NaN and
+    /// ±∞ included), `is_ood` ⇒ output = `min(base, floor)`, otherwise output = `base`.
+    #[kani::proof]
+    fn proof_deployed_ood_implies_floor() {
+        let det = MahalanobisOod::new(
+            [0.044904873, 0.007411593, 0.018937042],
+            [
+                [467.52313, 0.0, 0.0],
+                [0.0, 6693.6, 0.0],
+                [0.0, 0.0, 9509.354],
+            ],
+            11.345,
+        );
+        let x = [kani::any::<f32>(), kani::any::<f32>(), kani::any::<f32>()];
+        let base: f32 = kani::any();
+        kani::assume(base.is_finite());
+        let out = det.tighten_if_ood(&x, base, 0.1);
+        if det.is_ood(&x) {
+            assert!(out == base.min(0.1));
+        } else {
+            assert!(out == base);
+        }
     }
 
     /// Proof: distance at the mean = 0.

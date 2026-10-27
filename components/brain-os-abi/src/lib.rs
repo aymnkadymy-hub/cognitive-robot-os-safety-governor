@@ -45,18 +45,31 @@ const _: () = assert!(REGION_SIZE >= OFF_OVERRIDDEN + 4);
 
 /// Enforce the safety limit on each command: clips to `[-limit, limit]`, returns bitmask of clipped commands.
 /// Pure, deterministic, and branch-free on data in the hot path — suitable for bounded-time execution.
+///
+/// **Fail-closed on IEEE-754 specials:** a non-finite proposal (NaN, ±∞) is replaced by `0.0` and its
+/// bit is set in the returned mask (it was overridden). A limit that is not a finite positive number
+/// (NaN, ±∞, ≤ 0) is treated as `0.0`, so every command is driven to zero. Hence, for **every** f32
+/// input, each approved value is finite and `|approved[i]| ≤ max(limit, 0)` when `limit` is finite.
 pub fn enforce_limits(proposed: &[f32], limit: f32, approved: &mut [f32]) -> u32 {
+    let limit = if limit > 0.0 && limit.is_finite() {
+        limit
+    } else {
+        0.0
+    };
     let n = proposed.len().min(approved.len()).min(MAX_CMDS);
     let mut mask = 0u32;
     for i in 0..n {
         let p = proposed[i];
-        let c = if p > limit {
+        let c = if !p.is_finite() {
+            0.0
+        } else if p > limit {
             limit
         } else if p < -limit {
             -limit
         } else {
             p
         };
+        // `c != p` is also true for a sanitised NaN (NaN ≠ 0) or ±∞ (∞ ≠ 0), so both are flagged.
         if c != p {
             mask |= 1 << i;
         }
@@ -140,15 +153,29 @@ mod tests {
         assert!(!heartbeat_stalled(6, 5));
     }
 
-    // Honest verification note: `enforce_limits` **does not sanitise NaN** (passes it through) — unlike `reflex-abi::enforce_limit`.
-    // NaN safety in the real guard comes from `reflex-abi::enforce_limit` and `safe_bound`, not here.
+    // Regression (audit thm1-nan-passthrough / nan-command-escapes-envelope): a NaN or ±∞ proposal used
+    // to be copied to `approved` unchanged (NaN ∉ B₀). It must now become 0 and be flagged as overridden.
     #[test]
-    fn enforce_limits_passes_nan_through_by_design() {
-        let proposed = [f32::NAN, 0.5];
-        let mut approved = [0.0; 2];
-        let _ = enforce_limits(&proposed, 1.0, &mut approved);
-        assert!(approved[0].is_nan()); // documented: no NaN sanitisation in this layer
-        assert_eq!(approved[1], 0.5);
+    fn enforce_limits_non_finite_becomes_zero_and_flagged() {
+        let proposed = [f32::NAN, 0.5, f32::INFINITY, f32::NEG_INFINITY];
+        let mut approved = [7.0; 4];
+        let mask = enforce_limits(&proposed, 1.0, &mut approved);
+        assert_eq!(approved, [0.0, 0.5, 0.0, 0.0]);
+        assert_eq!(mask, 0b1101);
+    }
+
+    // Regression: a NaN / negative / infinite limit used to let every command through unclipped
+    // (`p > NaN` is false). It must now act as limit 0 (full stop).
+    #[test]
+    fn enforce_limits_bad_limit_means_stop() {
+        for lim in [f32::NAN, -1.0, f32::INFINITY, f32::NEG_INFINITY] {
+            let mut approved = [9.0; 3];
+            let mask = enforce_limits(&[0.7, -0.3, 0.0], lim, &mut approved);
+            for a in approved {
+                assert_eq!(a, 0.0, "limit {lim} must stop every command");
+            }
+            assert_eq!(mask, 0b011);
+        }
     }
 }
 
@@ -162,7 +189,47 @@ mod proptests {
         prop::collection::vec(-1000.0f32..1000.0, 0..8usize)
     }
 
+    /// Edge-biased f32: NaN, ±∞, ±0, subnormals, huge values, plus any bit pattern.
+    fn any_f32() -> impl Strategy<Value = f32> {
+        prop_oneof![
+            Just(f32::NAN),
+            Just(f32::INFINITY),
+            Just(f32::NEG_INFINITY),
+            Just(0.0f32),
+            Just(-0.0f32),
+            Just(f32::MIN_POSITIVE / 2.0),
+            Just(f32::MAX),
+            Just(-f32::MAX),
+            -1.0e30f32..1.0e30,
+            any::<f32>(),
+        ]
+    }
+
     proptest! {
+        #![proptest_config(ProptestConfig::with_cases(4096))]
+
+        /// **Containment for every f32 input (Theorem 1 over IEEE-754):** every approved command is
+        /// finite and within `[-L, L]` where `L` is the sanitised limit; non-finite proposals are
+        /// zeroed and flagged.
+        #[test]
+        fn enforce_limits_contains_any_f32(
+            cmds in prop::collection::vec(any_f32(), 0..30usize),
+            limit in any_f32(),
+        ) {
+            let mut approved = vec![0.0f32; cmds.len()];
+            let mask = enforce_limits(&cmds, limit, &mut approved);
+            let l = if limit > 0.0 && limit.is_finite() { limit } else { 0.0 };
+            let n = cmds.len().min(MAX_CMDS);
+            for i in 0..n {
+                prop_assert!(approved[i].is_finite(), "approved[{i}] = {} not finite", approved[i]);
+                prop_assert!(approved[i].abs() <= l, "approved[{i}] = {} outside ±{l}", approved[i]);
+                if !cmds[i].is_finite() {
+                    prop_assert_eq!(approved[i], 0.0);
+                    prop_assert!((mask >> i) & 1 == 1, "non-finite command {i} not flagged");
+                }
+            }
+        }
+
         /// For finite inputs and limit ≥ 0: every approved command is within [-limit, limit] and the clipped bitmask is consistent.
         #[test]
         fn enforce_limits_bounds_finite(cmds in finite_cmds(), limit in 0.0f32..1000.0) {
@@ -199,19 +266,24 @@ mod proptests {
 mod kani_proofs {
     use super::*;
 
-    /// Proof: for finite inputs and limit ≥ 0, every approved command is within the envelope.
+    /// Proof: for **every** f32 command (NaN and ±∞ included) and every f32 limit, each approved
+    /// command is finite and within the sanitised envelope `[-L, L]`, `L = limit` if finite and > 0,
+    /// else 0.
     #[kani::proof]
-    fn proof_enforce_limits_bounds_finite() {
+    fn proof_enforce_limits_bounds_all_f32() {
         let p0: f32 = kani::any();
         let p1: f32 = kani::any();
-        kani::assume(p0.is_finite() && p1.is_finite());
         let limit: f32 = kani::any();
-        kani::assume(limit.is_finite() && limit >= 0.0);
         let proposed = [p0, p1];
         let mut approved = [0.0f32; 2];
         let _ = enforce_limits(&proposed, limit, &mut approved);
+        let l = if limit > 0.0 && limit.is_finite() {
+            limit
+        } else {
+            0.0
+        };
         for a in approved.iter() {
-            assert!(*a >= -limit && *a <= limit);
+            assert!(a.is_finite() && *a >= -l && *a <= l);
         }
     }
 

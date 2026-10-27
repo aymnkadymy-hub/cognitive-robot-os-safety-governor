@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Cognitive Robot OS, v2 hardware system description (Raspberry Pi 4 / BCM2711). Specification: not
+  built in this artifact (no Microkit SDK, and no actuation-hw PD exists yet); statically checked by
+  tools/capcheck/capcheck.py. kernel/reflex-hw.system is kept unchanged for the v1 record.
+
+  Same region split and channel set as reflex-v2.system (see its header), plus:
+    * Actuator devices (gpio, pwm, i2c) are mapped only into actuation, uncached.
+    * Independent time source: the BCM2711 system timer (base 0xFE003000, 1 MHz free-running counter,
+      four compare channels; channels 0 and 2 are used by the VideoCore firmware). The guard owns
+      compare channel 1 (GIC SPI 65, INTID 97) and actuation owns compare channel 3 (SPI 67,
+      INTID 99), so actuation can still brake on its own if the guard stops issuing approvals.
+      Both PDs must map the timer page to ack and re-arm their compare register. Actuation is in the
+      trusted base; the brain never maps the timer.
+      Base address and IRQ numbers MUST be confirmed against the Microkit SDK board support for
+      rpi4b_4gb (and against the seL4 kernel's own timer use) before use.
+    * The actuation image is a separate actuation-hw PD (real body via pi4-body) that declares the
+      gpio/pwm/i2c setvar symbols. It does not exist in this artifact, so nothing handles the
+      actuation timer IRQ (id 2) yet; components/sel4-actuation-pd handles only the guard channel.
+      sim/sil-protocol row g models this IRQ as specified (actuation brakes on its own when the guard
+      stops); it is a property of this specification, not of any existing PD code.
+    * Time base for issued/expiry: CNTVCT_EL0 (the Cortex-A72 generic timer, readable at EL0 with
+      KernelArmExportVCNTUser), the same as on QEMU. The system-timer counter CLO (mapped above) is an
+      alternative once the hardware PDs exist.
+    * The cognitive image is the v2 sel4-memory-pd source (proposal/state/telemetry setvars).
+    * Residual: the guard source (components/sel4-guard-pd) declares no `timer_vaddr` symbol and
+      re-arms only the QEMU generic timer, so the guard image named below needs a hardware variant
+      (systimer mapping and compare-1 re-arm) before this file can be built.
+-->
+<system>
+    <memory_region name="proposal"  size="0x1000" />
+    <memory_region name="state"     size="0x1000" />
+    <memory_region name="approved"  size="0x1000" />
+    <memory_region name="telemetry" size="0x1000" />
+
+    <!-- BCM2711 device memory (uncached) -->
+    <memory_region name="gpio"     size="0x1000" phys_addr="0xFE200000" />
+    <memory_region name="pwm"      size="0x1000" phys_addr="0xFE20C000" />
+    <memory_region name="i2c"      size="0x1000" phys_addr="0xFE804000" />
+    <memory_region name="systimer" size="0x1000" phys_addr="0xFE003000" />
+
+    <protection_domain name="cognitive" priority="100" stack_size="0x10_000">
+        <program_image path="microkit-memory-pd.elf" />
+        <map mr="proposal"  vaddr="0x2_000_000_000" perms="rw" cached="true" setvar_vaddr="proposal_vaddr" />
+        <map mr="state"     vaddr="0x2_000_001_000" perms="r"  cached="true" setvar_vaddr="state_vaddr" />
+        <map mr="telemetry" vaddr="0x2_000_003_000" perms="r"  cached="true" setvar_vaddr="telemetry_vaddr" />
+    </protection_domain>
+
+    <protection_domain name="guard" priority="254" stack_size="0x10_000">
+        <program_image path="microkit-guard-pd.elf" />
+        <map mr="proposal"  vaddr="0x2_000_000_000" perms="r"  cached="true"  setvar_vaddr="proposal_vaddr" />
+        <map mr="state"     vaddr="0x2_000_001_000" perms="r"  cached="true"  setvar_vaddr="state_vaddr" />
+        <map mr="approved"  vaddr="0x2_000_002_000" perms="rw" cached="true"  setvar_vaddr="approved_vaddr" />
+        <map mr="telemetry" vaddr="0x2_000_003_000" perms="rw" cached="true"  setvar_vaddr="telemetry_vaddr" />
+        <map mr="systimer"  vaddr="0x3_003_000"     perms="rw" cached="false" setvar_vaddr="timer_vaddr" />
+        <!-- system timer compare channel 1; confirm against SDK board support -->
+        <irq irq="97" id="2" trigger="level" />
+    </protection_domain>
+
+    <protection_domain name="actuation" priority="200" stack_size="0x10_000">
+        <program_image path="microkit-actuation-hw-pd.elf" />
+        <map mr="state"     vaddr="0x2_000_001_000" perms="rw" cached="true"  setvar_vaddr="state_vaddr" />
+        <map mr="approved"  vaddr="0x2_000_002_000" perms="r"  cached="true"  setvar_vaddr="approved_vaddr" />
+        <map mr="gpio"      vaddr="0x3_000_000"     perms="rw" cached="false" setvar_vaddr="gpio_vaddr" />
+        <map mr="pwm"       vaddr="0x3_001_000"     perms="rw" cached="false" setvar_vaddr="pwm_vaddr" />
+        <map mr="i2c"       vaddr="0x3_002_000"     perms="rw" cached="false" setvar_vaddr="i2c_vaddr" />
+        <map mr="systimer"  vaddr="0x3_003_000"     perms="rw" cached="false" setvar_vaddr="timer_vaddr" />
+        <!-- system timer compare channel 3: actuation's own deadline for stale approvals -->
+        <irq irq="99" id="2" trigger="level" />
+    </protection_domain>
+
+    <channel>
+        <end pd="cognitive" id="1" />
+        <end pd="guard" id="0" />
+    </channel>
+    <channel>
+        <end pd="guard" id="1" />
+        <end pd="actuation" id="1" />
+    </channel>
+</system>
