@@ -1,0 +1,41 @@
+== kernel/reflex.system
+FAIL R1 untrusted-writes    cognitive writes 'reflex'
+FAIL R2 approved-writer     no region named 'approved'
+FAIL R3 state-writer        no region named 'state'
+FAIL R4 no-brain-channel    cognitive<->actuation channel present
+PASS R5 devices             no device in cognitive; actuator devices only in actuation; guard: timer only
+FAIL R6 guard-time-source   guard has no irq (no independent timer)
+PASS R7 priorities          guard 254, actuation 200, cognitive 100
+PASS R8 well-formed         sizes, vaddrs, symbols and ids consistent
+kernel/reflex.system: FAIL (5/8 rules failed)
+== kernel/reflex-hw.system
+FAIL R0 xml                 not well-formed XML (not well-formed (invalid token): line 7, column 40); rules below read it with comments stripped
+FAIL R1 untrusted-writes    cognitive writes 'reflex'
+FAIL R2 approved-writer     no region named 'approved'
+FAIL R3 state-writer        no region named 'state'
+FAIL R4 no-brain-channel    cognitive<->actuation channel present
+PASS R5 devices             no device in cognitive; actuator devices only in actuation; guard: timer only
+FAIL R6 guard-time-source   guard has no irq (no independent timer)
+PASS R7 priorities          guard 254, actuation 200, cognitive 100
+PASS R8 well-formed         sizes, vaddrs, symbols and ids consistent
+kernel/reflex-hw.system: FAIL (6/9 rules failed)
+== kernel/v2/reflex-v2.system
+PASS R1 untrusted-writes    cognitive writes only 'proposal' (guard input)
+PASS R2 approved-writer     only the guard writes 'approved'; actuation reads it
+PASS R3 state-writer        only actuation writes 'state'
+PASS R4 no-brain-channel    no channel between cognitive and actuation
+PASS R5 devices             no device in cognitive; actuator devices only in actuation; guard: timer only
+PASS R6 guard-time-source   guard has 1 irq(s)
+PASS R7 priorities          guard 254, actuation 200, cognitive 100
+PASS R8 well-formed         sizes, vaddrs, symbols and ids consistent
+kernel/v2/reflex-v2.system: PASS (0/8 rules failed)
+== kernel/v2/reflex-hw-v2.system
+PASS R1 untrusted-writes    cognitive writes only 'proposal' (guard input)
+PASS R2 approved-writer     only the guard writes 'approved'; actuation reads it
+PASS R3 state-writer        only actuation writes 'state'
+PASS R4 no-brain-channel    no channel between cognitive and actuation
+PASS R5 devices             no device in cognitive; actuator devices only in actuation; guard: timer only
+PASS R6 guard-time-source   guard has 1 irq(s)
+PASS R7 priorities          guard 254, actuation 200, cognitive 100
+PASS R8 well-formed         sizes, vaddrs, symbols and ids consistent
+kernel/v2/reflex-hw-v2.system: PASS (0/8 rules failed)

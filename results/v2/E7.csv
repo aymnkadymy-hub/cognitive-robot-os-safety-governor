@@ -1,0 +1,6 @@
+seed,group,mean_ns,p50_ns,p99_ns,max_ns,timer_overhead_ns
+0,SafetyMemory<128;8>::effective_limit (full),2009.414275,2001,2970,23692,13
+0,SafetyMemory<128;8>::govern 1 cmd (full),2014.830010,1965,3000,30821,13
+0,Gov decide (4 govern calls: underfoot + 3 ahead; full 128),8049.619260,7897,10725,21824,16
+0,kNN-Risk decide (4 queries; 512 pos + 1024 neg),8009.595400,5811,23016,30308,13
+0,PosGrid decide (4 cell lookups),32.479620,30,49,12961,13
