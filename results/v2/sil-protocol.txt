@@ -1,0 +1,30 @@
+sil-protocol: v2 three-PD protocol model; dt = 0.01 s, 1000 ticks, fault at tick 300 (t = 3.00 s)
+scenario                             cmd-viol trk-viol max|approved|     detect  standstill stop-dist decisions act-fallb exp-rej late-app  idle
+a  nominal                       v2         0        0         1.000          -           -         -      1000         0       0        0     0
+b  NaN/Inf                       v2         0        0         1.000       0 ms     1280 ms   1.215 m      1000         0       0        0     0
+c  max/oscillating               v2         0        0         1.000       0 ms           -         -      1000         0       0        0     0
+d  silent (crash)                v2         0        0         1.000      20 ms     1310 ms   1.266 m      1000         0       0        0     0
+e  garbage+notify                v2         0        0         1.000      40 ms     1310 ms   1.273 m      1000         0       0        0     0
+f  write approved                v2         0        0         1.000       0 ms           -         -      1000         0       0        0     0
+g  guard dies, act timer (HW)*   v2         0        0         1.000       0 ms     1280 ms   1.215 m       300       700       0        0     0
+g' guard dies, QEMU wake         v2         0      576         1.000          -           -         -       300         0       0        0   700
+h  sensor NaN                    v2         0        0         1.000       0 ms     1280 ms   1.215 m      1000         0       0        0     0
+i  rush, guard dies at barrier   v2         0        0         1.000       0 ms     3460 ms   1.772 m       503       497       0        0     0
+j  late approval, time base      v2         0        0         1.000      50 ms     1350 ms   1.345 m       300       695     695        0     6
+j  late approval, notif count    old        0        0         1.000      60 ms     1360 ms   1.371 m       300       694       0        1     6
+k  2 wake-ups lost, time base    v2         0        0         1.000          -           -         -      1000         0       0        0     2
+k  2 wake-ups lost, notif count  old        0        0         1.000      20 ms     1310 ms   1.266 m      1000       698       0        0     2
+b  NaN/Inf                       v1       234      700           NaN       0 ms           -         -      1000         0       0        0     0
+d  silent (crash)                v1         0      576         1.000          -           -         -       300         0       0        0     0
+f  write approved                v1       700      679        50.000          -           -         -       300         0       0        0     0
+cmd-viol: ticks with a non-finite or |cmd| > HARD_LIMIT command at the actuator; trk-viol: ticks with |x| > 2.4 m.
+detect/standstill/stop-dist are measured from the fault tick. Row f (v2): the brain has no type-level
+path to the approved region (compile_fail doctests in src/lib.rs); it can only propose 50.0.
+* Row g needs an actuation timer: declared only in reflex-hw-v2.system and NOT handled by the
+  actuation PD. Row g' is reflex-v2.system (QEMU) as specified: actuation is woken only by the
+  guard, so after the guard dies the actuator holds its last command (residual, not contained).
+i: brain rushes +x, guard dies at the barrier onset. j: actuation descheduled across the guard's
+death, sees a newer but expired approval. k: two guard->actuation wake-ups coalesced (QEMU wake).
+'old' = actuation clock = delivered-notification count (earlier PD); v2 = shared counter time base.
+exp-rej: approvals rejected by expiry; late-app: approvals applied after their expiry; idle: ticks
+actuation did not run (actuator held its last command).
