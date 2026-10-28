@@ -7,9 +7,13 @@
 //! **safety guaranteed for all**, not "a safe policy".
 //!
 //! **Mathematics (braking barrier / reachability):** at distance `d` to the nearest forward hazard,
-//! the maximum safe speed is `v_safe(d) = sqrt( 2 · a_max · max(0, d − d_min) )`. If the robot
-//! obeys `v ≤ v_safe` every cycle, its stopping distance `v²/(2·a_max) ≤ d − d_min` ⇒ **it never
-//! violates `d_min`**. `no_std`, no unsafe, seL4-ready.
+//! with slack `D = d − d_min`, reaction delay `tau` and deceleration `a_max`, the speed limit solves
+//! `v·tau + v²/(2·a_max) = D`, i.e. `v_safe = 2D / (tau + sqrt(tau² + 2D/a_max))`. This is a
+//! **reachability** bound from the decision instant: a robot at `v0 ≤ v_safe(d)` that holds its speed
+//! for at most `tau` and then decelerates at ≥ `a_max` stops with clearance ≥ `d_min − 2·v0·dt` in
+//! discrete time. The set `{v ≤ v_safe(d)}` is **not** forward invariant (see the test
+//! `speed_bound_is_not_forward_invariant`); the forward-invariance reading of earlier versions was
+//! wrong. `no_std`, no unsafe.
 
 #![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]

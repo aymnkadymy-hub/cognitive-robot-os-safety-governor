@@ -92,6 +92,7 @@ mod proptests {
     use proptest::prelude::*;
 
     proptest! {
+        #![proptest_config(ProptestConfig::with_cases(4096))]
         /// Strongest invariant: guard output is **always** within the hard envelope and never NaN — for any input (including NaN/∞).
         #[test]
         fn enforce_limit_output_always_within_envelope(p in proptest::num::f32::ANY) {

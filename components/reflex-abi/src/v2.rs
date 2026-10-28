@@ -909,6 +909,7 @@ mod proptests {
     };
 
     proptest! {
+        #![proptest_config(ProptestConfig::with_cases(4096))]
         /// Containment of the actual guard decision: for any proposal bits, state and bound, the approval
         /// is finite and inside the envelope.
         #[test]

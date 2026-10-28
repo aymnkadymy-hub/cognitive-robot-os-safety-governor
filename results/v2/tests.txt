@@ -1,0 +1,52 @@
+revision: d295101 + working tree (reflex-abi proptest cases, clearance-guard doc)
+rustc 1.99.0 (b940084d7 2026-09-28) (Arch Linux rust 1:1.99.0-3)
+== cargo test -p safety-memory
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test -p clearance-guard
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test -p contextual-guard
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test -p ood-detector
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test -p brain-os-abi
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test -p neural-memory
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test -p reflex-abi
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test -p sil-protocol
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+== cargo test -p sil-bench2
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.94s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== tools/capcheck/test_capcheck.sh
+ok   FAIL /mnt/Data/CROS-v2/repo/kernel/reflex.system R1
+ok   FAIL /mnt/Data/CROS-v2/repo/kernel/reflex.system R4
+ok   FAIL /mnt/Data/CROS-v2/repo/kernel/reflex.system R6
+ok   FAIL /mnt/Data/CROS-v2/repo/kernel/reflex-hw.system R1
+ok   FAIL /mnt/Data/CROS-v2/repo/kernel/reflex-hw.system R4
+ok   PASS /mnt/Data/CROS-v2/repo/kernel/v2/reflex-v2.system
+ok   PASS /mnt/Data/CROS-v2/repo/kernel/v2/reflex-hw-v2.system
+ok   FAIL /tmp/capcheck.VPxYjY/brain_rw_state.system R1
+ok   FAIL /tmp/capcheck.VPxYjY/brain_maps_approved.system R2
+ok   FAIL /tmp/capcheck.VPxYjY/actuation_rw_approved.system R2
+ok   FAIL /tmp/capcheck.VPxYjY/no_approved.system R2
+ok   FAIL /tmp/capcheck.VPxYjY/guard_rw_state.system R3
+ok   FAIL /tmp/capcheck.VPxYjY/brain_channel.system R4
+ok   FAIL /tmp/capcheck.VPxYjY/gpio_in_brain.system R5
+ok   FAIL /tmp/capcheck.VPxYjY/pwm_in_guard.system R5
+ok   FAIL /tmp/capcheck.VPxYjY/no_guard_irq.system R6
+ok   FAIL /tmp/capcheck.VPxYjY/prio_swap.system R7
+ok   FAIL /tmp/capcheck.VPxYjY/irq_id_clash.system R8
+ok   FAIL /tmp/capcheck.VPxYjY/comment_dashes.system R0
+test_capcheck: all assertions passed
