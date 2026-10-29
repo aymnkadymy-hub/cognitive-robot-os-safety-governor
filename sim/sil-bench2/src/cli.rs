@@ -2,10 +2,10 @@
 
 use crate::params::{DEFAULT_SEEDS, QUICK_SEEDS, SEED0_FULL, SEED0_QUICK};
 
-pub const ALL_EXPS: [&str; 8] = ["E1", "E1FP", "E2", "E3", "E4", "E5", "E6", "E7"];
+pub const ALL_EXPS: [&str; 9] = ["E1", "E1FP", "E2", "E3", "E4", "E5", "E6", "E7", "E8"];
 
 pub const USAGE: &str =
-    "sil-bench2 [--quick | --seeds N --seed0 S] [--out-dir DIR] [--exp E1,E1FP,E2,E3,E4,E5,E6,E7]\n\
+    "sil-bench2 [--quick | --seeds N --seed0 S] [--out-dir DIR] [--exp E1,E1FP,E2,E3,E4,E5,E6,E7,E8]\n\
      \x20 default: seeds 1000..1030 (the reported run); --quick: seeds 0..3 (development, disjoint)";
 
 #[derive(Clone, Debug, PartialEq)]

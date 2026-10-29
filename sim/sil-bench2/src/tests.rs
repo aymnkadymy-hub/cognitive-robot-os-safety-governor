@@ -89,6 +89,7 @@ fn memory_api_never_sees_position() {
                     track: [None, None],
                     forged: None,
                     p_fp: P_FP,
+                    key_delay_correct: false,
                 };
                 run_episode(&cfg, &mut l, &mut a);
             }

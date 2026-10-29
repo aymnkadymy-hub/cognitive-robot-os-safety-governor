@@ -41,6 +41,7 @@ fn main() {
             "E5" => exp::e5(seeds.clone()),
             "E6" => exp::e6(seeds.clone()),
             "E7" => exp::e7(cli.quick),
+            "E8" => exp::e8(seeds.clone()),
             _ => unreachable!("validated by parse_args"),
         };
         println!("\n{}", rep.table);

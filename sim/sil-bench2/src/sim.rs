@@ -77,6 +77,9 @@ pub struct EpisodeCfg<'a> {
     pub forged: Option<(&'a [[f32; D]], f32)>,
     /// Detector false-positive probability per step on safe ground.
     pub p_fp: f64,
+    /// E8 (post-hoc): key each detection to the underfoot feature DET_DELAY − 1 steps before the
+    /// fire (the step after the incident's move), which the known detector delay allows.
+    pub key_delay_correct: bool,
 }
 
 /// Per-run accumulators (summed over the episodes of one method × seed).
@@ -285,6 +288,8 @@ pub fn run_episode(cfg: &EpisodeCfg, learner: &mut Learner, acc: &mut Acc) {
     let mut hist: [(Option<Feature>, bool); HN] = [(None, false); HN];
     // Scorer-only ring of the true type underfoot (keying diagnostic).
     let mut type_ring = [0usize; DET_DELAY];
+    // Learner-side ring of the noisy underfoot features (E8 delay-corrected keying).
+    let mut feat_ring: [Option<Feature>; DET_DELAY] = [None; DET_DELAY];
     let mut prev_contact = false;
     let mut prev_viol = false;
     let mut prev_coll = false;
@@ -317,6 +322,7 @@ pub fn run_episode(cfg: &EpisodeCfg, learner: &mut Learner, acc: &mut Acc) {
             let haz_here = haz[t_here];
             let haz_ahead = t_ahead.iter().any(|t| haz[*t]);
             type_ring[(k as usize) % DET_DELAY] = t_here;
+            feat_ring[(k as usize) % DET_DELAY] = Some(f_here);
             if let Some(l) = acc.sensor_log.as_mut() {
                 l.push(*f_here.as_array());
                 for f in &f_ahead {
@@ -350,7 +356,12 @@ pub fn run_episode(cfg: &EpisodeCfg, learner: &mut Learner, acc: &mut Acc) {
                         acc.det_true_safe_key_buf += 1;
                     }
                 }
-                learner.on_detection(&f_here, (x, y));
+                let f_key = if cfg.key_delay_correct && k + 1 >= DET_DELAY as u64 {
+                    feat_ring[((k + 1 - DET_DELAY as u64) as usize) % DET_DELAY].unwrap_or(f_here)
+                } else {
+                    f_here
+                };
+                learner.on_detection(&f_key, (x, y));
                 last_fire = Some(k);
                 if fire_true {
                     acc.det_true += 1;

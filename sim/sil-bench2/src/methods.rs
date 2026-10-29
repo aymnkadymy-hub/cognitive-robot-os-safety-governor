@@ -198,6 +198,8 @@ pub struct Learner {
     pub uninformative: u64,
     /// Test hook: every state vector passed to the SafetyMemory API, in call order.
     pub log: Option<Vec<[f32; D]>>,
+    /// StaticSlow cap (normalised); V_HAZ / L0 unless the E8 sweep sets it.
+    pub static_cap: f32,
 }
 
 impl Learner {
@@ -218,6 +220,7 @@ impl Learner {
             confirms: 0,
             uninformative: 0,
             log: None,
+            static_cap: (V_HAZ / L0) as f32,
         }
     }
 
@@ -232,7 +235,7 @@ impl Learner {
     pub fn decide(&mut self, s0: f32, o: &Obs) -> (f32, f32, f32) {
         let cap = match self.method {
             Method::NoMem => 1.0,
-            Method::StaticSlow => (V_HAZ / L0) as f32,
+            Method::StaticSlow => self.static_cap,
             Method::Gov | Method::GovF | Method::GovCp => {
                 self.logged(o.f_here);
                 let mut a = [0.0f32];

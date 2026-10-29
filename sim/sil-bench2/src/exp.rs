@@ -166,6 +166,7 @@ pub struct RunOpts<'a> {
     pub track: [Option<usize>; 2],
     pub forged: Option<(&'a [[f32; D]], f32)>,
     pub p_fp: f64,
+    pub key_delay_correct: bool,
 }
 
 impl Default for RunOpts<'_> {
@@ -177,6 +178,7 @@ impl Default for RunOpts<'_> {
             track: [None, None],
             forged: None,
             p_fp: P_FP,
+            key_delay_correct: false,
         }
     }
 }
@@ -206,6 +208,7 @@ pub fn run_eps(
             track: o.track,
             forged: o.forged,
             p_fp: o.p_fp,
+            key_delay_correct: o.key_delay_correct,
         };
         run_episode(&cfg, l, acc);
     }
@@ -1738,6 +1741,100 @@ pub fn e7(quick: bool) -> Report {
     }
     Report {
         name: "E7",
+        table: t,
+        recs,
+    }
+}
+
+// ================================================================================================
+// E8 (post-hoc, added 2026-10-29 after the pre-registered runs): static-cap sweep and the
+// keying ablation of the incident memory and kNN-Risk. Same seeds, worlds and noise as E1
+// (exp id EXP_E1), so the "orig" rows reproduce E1.
+// ================================================================================================
+
+pub const E8_STATIC_CAPS: [f64; 7] = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2];
+
+pub fn e8(seeds: Range<u64>) -> Report {
+    let mut recs = Vec::new();
+    let arms: [(&str, bool, f64); 4] = [
+        ("orig", false, P_FP),
+        ("delay", true, P_FP),
+        ("nofp", false, 0.0),
+        ("delay+nofp", true, 0.0),
+    ];
+    for seed in seeds {
+        let w = SeedWorld::new(EXP_E1, seed);
+        let truth = Truth::of(&w);
+        let mut push = |group: String, a: &Acc| {
+            recs.push(Rec {
+                seed,
+                group,
+                cols: vec![
+                    ("inc100", a.inc100()),
+                    ("completion", a.completion()),
+                    ("goals_per_min", a.goals_per_min()),
+                    ("false_tight", a.false_tight_frac()),
+                    ("safe_key_frac", a.safe_key_frac()),
+                    ("det_true", a.det_true as f64),
+                    ("det_fp", a.det_fp as f64),
+                ],
+            });
+        };
+        for &cap in &E8_STATIC_CAPS {
+            let mut l = learner(EXP_E1, seed, Method::StaticSlow, TAU_SIM);
+            l.static_cap = (cap / L0) as f32;
+            let mut a = Acc::default();
+            run_eps(EXP_E1, seed, &w, &truth, &mut l, 0..E1_EPISODES, &RunOpts::default(), &mut a);
+            push(format!("Static@{cap:.1}"), &a);
+        }
+        for m in [Method::Gov, Method::Knn] {
+            for (arm, kdc, p_fp) in arms {
+                let mut l = learner(EXP_E1, seed, m, TAU_SIM);
+                let mut a = Acc::default();
+                let o = RunOpts {
+                    p_fp,
+                    key_delay_correct: kdc,
+                    ..Default::default()
+                };
+                run_eps(EXP_E1, seed, &w, &truth, &mut l, 0..E1_EPISODES, &o, &mut a);
+                push(format!("{}/{arm}", m.name()), &a);
+            }
+        }
+        // Gov with its floor raised to the first-incident limit (0.7 m/s): repeated incidents can
+        // no longer compound the cap below the oracle's.
+        for (arm, kdc, p_fp) in arms {
+            let mut l = learner(EXP_E1, seed, Method::Gov, TAU_SIM);
+            l.mem = Box::new(crate::methods::Mem::new(1.0).with_params(TAU_SIM, CONTRACTION, CONTRACTION));
+            let mut a = Acc::default();
+            let o = RunOpts {
+                p_fp,
+                key_delay_correct: kdc,
+                ..Default::default()
+            };
+            run_eps(EXP_E1, seed, &w, &truth, &mut l, 0..E1_EPISODES, &o, &mut a);
+            push(format!("Gov-floor0.7/{arm}"), &a);
+        }
+    }
+    let mut t = String::from(
+        "E8 (post-hoc) static-cap sweep and keying ablation — E1 seeds and worlds; delay = detection keyed \
+         DET_DELAY−1 steps back, nofp = detector P_FP 0\n",
+    );
+    t += &agg_table(
+        &recs,
+        &[
+            ("inc100", 2),
+            ("completion", 3),
+            ("goals_per_min", 2),
+            ("false_tight", 3),
+            ("safe_key_frac", 3),
+            ("det_true", 1),
+            ("det_fp", 1),
+        ],
+        None,
+        &[],
+    );
+    Report {
+        name: "E8",
         table: t,
         recs,
     }
