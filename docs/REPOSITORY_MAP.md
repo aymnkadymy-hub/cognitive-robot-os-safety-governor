@@ -1,9 +1,9 @@
 # Repository Map — concepts → paths
 
-This repository keeps the **buildable Cargo crate tree** so that everything compiles and the
-results reproduce exactly. A reorganization into top-level `governor/`, `memory/`, … directories
-would break Cargo's relative path-dependencies between crates. Instead, this document provides the
-conceptual grouping and maps each concept to the concrete source paths.
+This guide maps the research concepts to existing Cargo crates and source paths. The
+group names below are conceptual, not extra directories. The layout keeps the relative
+Cargo dependencies intact. See the [reproduction guide](REPRODUCE.md) for the scope of
+repeatable reference comparisons.
 
 All host crates are members of a single **Cargo workspace** (root [`Cargo.toml`](../Cargo.toml):
 one lockfile, one shared `target/`, the release profile defined once). See
@@ -11,15 +11,15 @@ one lockfile, one shared `target/`, the release profile defined once). See
 
 ## Conceptual grouping
 
-### `governor/` — the verified safety guard (the core invention)
+### `governor/` — safety guard components
 | Crate | Role |
 |---|---|
 | [`components/safety-memory/`](../components/safety-memory/) | **Claim A core.** Adaptive, tighten-only safety envelope: incident memory + similarity retrieval + effective-limit `Λ(c) = min(L0, …) ≤ L0`; optional evidence-based bounded relaxation (`confirm_safe`). |
 | [`components/clearance-guard/`](../components/clearance-guard/) | Clearance braking barrier `v_safe(d)` (Theorem 4) for **sensed** hazards. |
-| [`components/safety-model/`](../components/safety-model/) | Learned per-context risk bound (logistic), clamped to the verified envelope. |
+| [`components/safety-model/`](../components/safety-model/) | Learned per-context risk bound (logistic), clamped to the static envelope. |
 | [`components/contextual-guard/`](../components/contextual-guard/) | Context → effective-limit selection / arbitration. |
 | [`components/ood-detector/`](../components/ood-detector/) | Mahalanobis out-of-distribution gate (caution on novel contexts). |
-| [`components/reactive-evasion/`](../components/reactive-evasion/) | Worst-case evasion cap (tighten-only, machine-checked). |
+| [`components/reactive-evasion/`](../components/reactive-evasion/) | Supporting constraint component; see the evidence ledger for its test and proof-harness status. |
 | [`components/neural-safety/`](../components/neural-safety/) | Supporting safety glue. |
 
 ### `memory/` — neural-semantic memory
@@ -29,11 +29,12 @@ one lockfile, one shared `target/`, the release profile defined once). See
 | [`components/world-memory/`](../components/world-memory/) | World-level memory abstraction. |
 | (`components/safety-memory/` also lives here conceptually — it *is* memory used for safety.) |
 
-### `verification/` — machine-checked guarantees
-Verification lives **inside the crates it verifies** (Rust `#[test]`, `proptest`, and
-`#[cfg(kani)]` proof harnesses). See [`VERIFICATION.md`](VERIFICATION.md) for the theorem ↔ test
-ledger. Crates carrying proof harnesses: `safety-memory`, `clearance-guard`, `safety-model`,
-`ood-detector`, `imu-filter`, `reactive-evasion`, `reflex-abi`, `brain-os-abi`, `sel4-guard-pd`.
+### `verification/` — tests and proof harnesses
+Tests and proof harnesses live inside the crates (Rust `#[test]`, `proptest`, and
+`#[kani::proof]`). The [verification ledger](VERIFICATION.md) maps these to claims and
+explains the available evidence and limitations. Seven crates contain Kani proof harnesses:
+`safety-memory`, `clearance-guard`, `ood-detector`, `imu-filter`, `reactive-evasion`,
+`reflex-abi` and `brain-os-abi`. Their presence is not evidence of completed proof runs.
 
 ### `experiments/` — software-in-the-loop campaigns
 All under [`sim/`](../sim/). Each crate is a standalone binary that prints a result table.
@@ -65,14 +66,14 @@ Trained host-side under [`training/`](../training/) (PPO/SAC → ONNX → Rust `
 ### `scripts/`, `results/`, `docs/`
 [`scripts/reproduce.sh`](../scripts/reproduce.sh) (one-command repro),
 [`scripts/build.sh`](../scripts/build.sh) (full build + static/dynamic analysis),
-[`results/reference/`](../results/reference/) (committed deterministic outputs),
+[`results/reference/`](../results/reference/) (committed reference outputs),
 and this `docs/` tree.
 
 ## Workspace layout
 The root [`Cargo.toml`](../Cargo.toml) defines a workspace over all host crates: **one
 `Cargo.lock`** (a single source of truth for dependency versions), one shared `target/`
 directory (each dependency compiles once), and the release profile declared in one place.
-Both invocation styles work and produce identical results:
+The workspace and per-crate invocation styles are documented below:
 
 ```sh
 cargo test --release -p safety-memory          # from the workspace root

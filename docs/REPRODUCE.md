@@ -1,21 +1,28 @@
 # Reproduction Guide
 
-Goal: let an independent reader **rebuild the system and obtain the exact numbers** reported in the
-paper. All experimental results are deterministic (see [`ENVIRONMENT.md`](ENVIRONMENT.md) §2).
+Goal: let an independent reader rerun the host experiments and compare selected results against
+the committed reference outputs. Fixed seeds aid repeatability; see
+[`ENVIRONMENT.md`](ENVIRONMENT.md) §2 for toolchain and timing limits.
 
 ## 0. One command
 
-```sh
+```bash
+set -o pipefail
 scripts/reproduce.sh | tee my-results.txt
 ```
 
 This prints, in order:
-- **(A)** property tests = the theorems, machine-checked on many inputs;
+- **(A)** host property tests that exercise sampled invariant cases;
 - **(B)** rigorous evaluation: 6 environments × methods × 40 seeds, with 95% CI;
 - **(C)** the full 12-test reviewer battery;
 - **(D)** the Pareto ablation;
 - **(E)** guard timing (host-dependent absolute numbers);
 - **(F)** the stress / break battery.
+
+The script labels section B as five methods and section C as a ten-test battery in its output,
+while the current reference files contain eight methods and 12 numbered experiments. Use the
+reference tables and commands below as the evidence; the labels are known documentation drift.
+The script does not run Kani, seL4/QEMU or physical hardware.
 
 ## 1. Paper table → command → reference file
 
@@ -48,8 +55,9 @@ diff <(grep -E '^\[eval\]|^=== environment' /tmp/mine.txt) \
   && echo "EXACT MATCH"
 ```
 
-A clean `EXACT MATCH` means your build reproduced the published evaluation bit-for-bit.
-(Timing in `E-bench-guard.txt` will differ in absolute ns but not in ratios/ordering — expected.)
+A clean `EXACT MATCH` means the selected evaluation rows match the committed reference file.
+It does not imply all experiments, toolchains or platforms were reproduced. Timing in
+`E-bench-guard.txt` depends on the host; both measurements and ratios can vary.
 
 ## 3. Optional: seL4-on-QEMU reflex arc
 
@@ -60,8 +68,9 @@ scripts/build.sh sel4     # build + boot seL4 "hello" on QEMU (sanity)
 scripts/build.sh reflex   # build + boot Guard + Cognitive + Actuation PDs; the Guard preempts
                           # the (deliberately adversarial) brain on the verified microkernel
 ```
-Expected: QEMU log shows the guard clamping/preempting the brain, the watchdog firing an
-emergency stop on brain-stall, and the actuation PD applying only `OFF_APPROVED` commands.
+The paper reports a QEMU demonstration, and this recipe describes the expected behavior.
+No matching boot trace is committed under `results/reference/`; a fresh run and preserved trace
+are needed to independently validate the demonstration from this checkout.
 
 ## 4. Optional: full build + analysis pipeline
 

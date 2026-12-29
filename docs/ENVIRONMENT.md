@@ -1,8 +1,9 @@
 # Environment & Setup
 
 This documents the exact environment in which the committed reference results were produced, and
-how to recreate it. The **software-in-the-loop (SiL) evaluation needs only a Rust toolchain** — no
-GPU, no network, no physical hardware. The seL4/QEMU path is optional and only needed to reproduce
+how to recreate it. The **software-in-the-loop (SiL) evaluation uses a Rust toolchain and its Cargo dependencies**.
+The first dependency fetch may need network access; there is no GPU or physical-hardware
+requirement for the host experiments. The seL4/QEMU path is optional and only needed to reproduce
 the on-microkernel reflex-arc demonstration.
 
 ## 1. Host toolchain (required for all results)
@@ -14,8 +15,8 @@ rustc 1.96.0 (ac68faa20 2026-05-25)
 cargo 1.96.0 (30a34c682 2026-05-25)
 ```
 
-Install Rust via [rustup](https://rustup.rs) (any reasonably recent stable toolchain works; the
-results are deterministic and toolchain-independent except for absolute timing numbers):
+Install Rust via [rustup](https://rustup.rs). The recorded toolchain is the reference environment;
+other versions are not established to reproduce every row bit-for-bit:
 
 ```sh
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -25,15 +26,17 @@ rustc --version && cargo --version
 Optional host analysis tools used by `scripts/build.sh` (not needed just to reproduce results):
 `clippy`, `rustfmt` (rustup components), `valgrind`, `heaptrack`, `perf`, `shellcheck`.
 
-## 2. Determinism (why everyone gets the same numbers)
+## 2. Reproducibility design
 
 - All randomness comes from a **fixed-seed linear congruential generator** (`Rng(seed)`) inside
   each experiment — never from `rand`, the wall clock, or the OS.
-- All safety crates are `no_std`, heap-free, with no global mutable state → bit-for-bit repeatable.
+- The safety crates use bounded state and deterministic experiment seeds; these are design
+  properties that support reproducibility, not a guarantee of identical results on every host.
 - The evaluation uses seeds `1..=40`; **every (method × environment) cell sees the same worlds**
   (a *paired* comparison).
-- **Only exception:** absolute timing numbers (`bench-guard`) depend on the host (clock/cache/OS).
-  The **ratios** and ordering are stable, and the code is `O(1)` and allocation-free.
+- Absolute timing and performance ratios can depend on the host (clock/cache/OS). The benchmark
+  does not establish on-target worst-case execution time. Memory recall is bounded by capacity
+  and scales with retained entries (see [experiment 10](EXPERIMENTS.md)).
 
 ## 3. Optional: seL4 / Microkit (QEMU) environment
 
@@ -89,6 +92,6 @@ Training is provided for completeness/transparency.
 ## 5. Formal-verification tooling (optional)
 
 Property tests run under plain `cargo test`. The `#[cfg(kani)]` proof harnesses require the
-[Kani Rust verifier](https://model-checking.github.io/kani/); they are optional — the same
-invariants are also covered by `proptest`-based property tests that run with stock `cargo test`.
+[Kani Rust verifier](https://model-checking.github.io/kani/). Property tests and Kani harnesses
+provide different kinds of evidence. Current CI runs host tests, not Kani.
 See [`VERIFICATION.md`](VERIFICATION.md).

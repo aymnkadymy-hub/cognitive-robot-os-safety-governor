@@ -133,11 +133,12 @@ at `a` (after delay `τ_r`) stops within `d_t − d_min`. Re-enforced every cycl
 induction. ∎ *(`braking_guarantee_never_violates`, `bad_brain_kept_safe_in_sim`; empirically
 `sil-clearance` 67 → 0, and `sil-experiments §8` adversarial brain → 0.)*
 
-### 7.4 Machine-checked invariants
-Each theorem is tied to a property test that checks the invariant on thousands of inputs
-(property-based) — an **empirical certificate** complementing the paper proof. It is **not** an
-interactive-prover proof (Coq/Isabelle) yet — an explicit limit; porting the theorems (especially
-Theorem 3) to a prover is valuable future work. See [`VERIFICATION.md`](VERIFICATION.md).
+### 7.4 Property tests and proof obligations
+The verification ledger ties the mathematical claims to property tests and available Kani
+harnesses. Passing sampled property tests is empirical evidence under the tested assumptions,
+not a universal proof. The harnesses define bounded model-checking obligations; no completed
+Kani run log or interactive-prover development (Coq/Isabelle) is committed. Porting the
+theorems to an interactive prover remains future work. See [`VERIFICATION.md`](VERIFICATION.md).
 
 ---
 ## 8. Bounded, invariant-preserving relaxation (optional)
