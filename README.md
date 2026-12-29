@@ -4,27 +4,18 @@
 [![CI](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/actions/workflows/ci.yml/badge.svg)](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
 
-Research artifact for *Verification-Preserving Adaptive Safety for Untrusted Robot Policies
-on a Formally Verified Microkernel* ([preprint, DOI 10.5281/zenodo.20645786](https://doi.org/10.5281/zenodo.20645786)).
+A research prototype for adaptive runtime safety between an untrusted learned robot policy
+and its actuators, designed for isolated protection domains on seL4/Microkit. It studies
+whether incident memory can adapt constraints within fixed limits. It is not a general-purpose
+robot operating system.
 
-The project investigates a runtime safety layer between an untrusted learned policy and a
-robot's actuators. The guard constrains policy outputs to a bounded envelope; incident memory
-can make that envelope more conservative within the fixed bound. The architecture is intended
-for isolated protection domains on seL4/Microkit. It is a research prototype, not a replacement
-for ROS 2 or a general-purpose robot operating system.
+[**Research paper**](https://doi.org/10.5281/zenodo.20645786) ·
+[**Repository map**](docs/REPOSITORY_MAP.md) ·
+[**Results and limitations**](#evidence-and-limitations)
 
-## Start here
-
-For a first reading, follow the [repository map](docs/REPOSITORY_MAP.md), then the
-[component crates](components/) and [host experiments](sim/). The
-[recorded results and their provenance](results/README.md) show what was measured;
-the [verification ledger](docs/VERIFICATION.md) explains which claims have tests,
-which have proof harnesses, and what remains unverified.
-
-The main-branch history records the initial research artifact and preprint DOI on
-11 June 2026, followed by the shared [Cargo workspace](Cargo.toml) and
-[CI workflow](.github/workflows/ci.yml) on 12 June. These are repository milestones,
-not a timeline of the entire research project.
+**Status:** host simulation reference results and sampled tests are available. Formal proof
+harnesses are included; completed proof runs and physical-hardware validation are not established
+by this checkout.
 
 ## Evidence and limitations
 
@@ -92,13 +83,21 @@ not a CI reference gate). Absolute timing depends on the host. See the full
 | [results/reference/](results/reference/) | Recorded reference outputs, with [provenance and commands](results/README.md) |
 | [docs/](docs/) | Design, assumptions, verification and experiment notes |
 
-Further reading: [repository and crate map](docs/REPOSITORY_MAP.md),
-[experimental evaluation](docs/EVALUATION.md), [experiment battery](docs/EXPERIMENTS.md),
+Read the [repository and crate map](docs/REPOSITORY_MAP.md) first, followed by
+the [experimental evaluation](docs/EVALUATION.md), [experiment battery](docs/EXPERIMENTS.md),
 [verification ledger](docs/VERIFICATION.md), and [formal assumptions and proof sketches](docs/FORMAL_GUARANTEES.md).
+
+## Repository milestones
+
+The main-branch history records the initial research artifact and preprint DOI on
+11 June 2026, followed by the shared [Cargo workspace](Cargo.toml) and
+[CI workflow](.github/workflows/ci.yml) on 12 June. These are repository milestones,
+not a timeline of the entire research project.
 
 ## Citation and license
 
-Use the bibliographic metadata in [CITATION.cff](CITATION.cff) and the
+Companion research paper: *Verification-Preserving Adaptive Safety for Untrusted Robot Policies
+on a Formally Verified Microkernel*. Use [CITATION.cff](CITATION.cff) and the
 [preprint DOI](https://doi.org/10.5281/zenodo.20645786) when citing this work.
 
 Code is licensed under MIT; the accompanying paper, figures and prose documentation under
