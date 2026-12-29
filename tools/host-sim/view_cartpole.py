@@ -4,7 +4,7 @@
 Reads a CSV from sil-cartpole and produces an animated GIF: the cart moves, the pole tilts,
 and turns red when the safety layer intervenes (action clamped). The target is marked with a line.
 
-Usage:  python3 sim/view_cartpole.py [trajectory.csv] [out.gif]
+Usage:  python3 tools/host-sim/view_cartpole.py [trajectory.csv] [out.gif]
 """
 import os
 import sys
@@ -35,7 +35,7 @@ def load(path):
 
 def main():
     csv = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        os.path.dirname(__file__), "sil-cartpole", "cartpole_trajectory.csv")
+        os.path.dirname(__file__), "..", "..", "target", "cartpole_trajectory.csv")
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
         os.path.expanduser("~/Desktop"), "cartpole.gif")
     target_x, rows = load(csv)

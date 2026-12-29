@@ -1,90 +1,56 @@
-# Repository Map — concepts → paths
+# Repository Map — Domain Architecture & Crate Index
 
-This repository keeps the **buildable Cargo crate tree** so that everything compiles and the
-results reproduce exactly. A reorganization into top-level `governor/`, `memory/`, … directories
-would break Cargo's relative path-dependencies between crates. Instead, this document provides the
-conceptual grouping and maps each concept to the concrete source paths.
+The repository is organized by **explicit architectural responsibility** using a single Cargo workspace ([`Cargo.toml`](../Cargo.toml)) with centralized `[workspace.dependencies]`. Every crate retains its stable package name (`cargo test -p safety-memory`, `cargo run --release -p sil-eval`, etc.) while enforcing clean inward dependency rules.
 
-All host crates are members of a single **Cargo workspace** (root [`Cargo.toml`](../Cargo.toml):
-one lockfile, one shared `target/`, the release profile defined once). See
-[Workspace layout](#workspace-layout) below.
+## Domain Directory Layout
 
-## Conceptual grouping
-
-### `governor/` — the verified safety guard (the core invention)
+### `abi/` — Canonical Contract & Zero-Trust Wire Framing
 | Crate | Role |
 |---|---|
-| [`components/safety-memory/`](../components/safety-memory/) | **Claim A core.** Adaptive, tighten-only safety envelope: incident memory + similarity retrieval + effective-limit `Λ(c) = min(L0, …) ≤ L0`; optional evidence-based bounded relaxation (`confirm_safe`). |
-| [`components/clearance-guard/`](../components/clearance-guard/) | Clearance braking barrier `v_safe(d)` (Theorem 4) for **sensed** hazards. |
-| [`components/safety-model/`](../components/safety-model/) | Learned per-context risk bound (logistic), clamped to the verified envelope. |
-| [`components/contextual-guard/`](../components/contextual-guard/) | Context → effective-limit selection / arbitration. |
-| [`components/ood-detector/`](../components/ood-detector/) | Mahalanobis out-of-distribution gate (caution on novel contexts). |
-| [`components/reactive-evasion/`](../components/reactive-evasion/) | Worst-case evasion cap (tighten-only, machine-checked). |
-| [`components/neural-safety/`](../components/neural-safety/) | Supporting safety glue. |
+| [`abi/governor-abi/`](../abi/governor-abi/) | Normative contract ([`GOVERNOR_CONTRACT.md`](GOVERNOR_CONTRACT.md)): `GovError`/`GovResult`, typed `BalanceState`, fail-closed scalar/vector command clamping, IEEE CRC-32, and seqlock-synchronized 3-page frames (`SensorFrame`, `ProposalFrame`, `ApprovalFrame`). |
 
-### `memory/` — neural-semantic memory
+### `governor/` — Verified Safety Governor (`#![no_std]`, `#![forbid(unsafe_code)]`)
 | Crate | Role |
 |---|---|
-| [`components/memory/`](../components/memory/) | Neural-semantic memory: meaning-vector store, similarity recall, persistence across power loss (`persist.rs`), memory tiers (`tiers.rs`). |
-| [`components/world-memory/`](../components/world-memory/) | World-level memory abstraction. |
-| (`components/safety-memory/` also lives here conceptually — it *is* memory used for safety.) |
+| [`governor/safety-memory/`](../governor/safety-memory/) | **Claim A core.** Adaptive tighten-only incident envelope `Λ(c) ≤ L0`, optional bounded relaxation (`confirm_safe`), and CRC-32 authenticated `SMEM` v1 persistence. |
+| [`governor/clearance-guard/`](../governor/clearance-guard/) | Kinematic braking barrier `v_safe(d)` (Theorem 4) for sensed hazards, fail-closed on `NaN`. |
+| [`governor/safety-model/`](../governor/safety-model/) | Online egocentric logistic danger model clamped to `[floor, L0]`. |
+| [`governor/ood-detector/`](../governor/ood-detector/) | Mahalanobis out-of-distribution safety gate ([`OOD_INTEGRATION.md`](OOD_INTEGRATION.md)). |
+| [`governor/reactive-evasion/`](../governor/reactive-evasion/) | Worst-case velocity-obstacle safe-approach cap for fast moving hazards. |
+| [`governor/contextual-guard/`](../governor/contextual-guard/) | Multi-modal `ContextualGuardian` + host-tested seL4 `ReflexGovernor` compositor + architectural XML/RAM/`unsafe` test gates. |
 
-### `verification/` — machine-checked guarantees
-Verification lives **inside the crates it verifies** (Rust `#[test]`, `proptest`, and
-`#[cfg(kani)]` proof harnesses). See [`VERIFICATION.md`](VERIFICATION.md) for the theorem ↔ test
-ledger. Crates carrying proof harnesses: `safety-memory`, `clearance-guard`, `safety-model`,
-`ood-detector`, `imu-filter`, `reactive-evasion`, `reflex-abi`, `brain-os-abi`, `sel4-guard-pd`.
+### `cognition/` — Memory, Filtering, Decision & Shared Inference (`#![no_std]`, `#![forbid(unsafe_code)]`)
+| Crate | Role |
+|---|---|
+| [`cognition/neural-memory/`](../cognition/neural-memory/) | Fixed-capacity vector store (`libm::sqrtf` L2 normalization), 3-tier recall (`tiers.rs`), and CRC-32 power-loss journal (`persist.rs`). |
+| [`cognition/world-memory/`](../cognition/world-memory/) | Queryable spatial-semantic world map (embedding + pose + class + timestamp). |
+| [`cognition/imu-filter/`](../cognition/imu-filter/) | Deterministic Mahony complementary pitch filter with online gyro-bias estimation. |
+| [`cognition/behavior-fsm/`](../cognition/behavior-fsm/) | Mission finite-state machine (`Idle`/`Search`/`Approach`/`Act`/`Recover`) with safety preemption. |
+| [`cognition/mlp-infer/`](../cognition/mlp-infer/) | Shared allocation-free dense layer & activation primitives (`linear`, `linear_le_bytes`, `relu`, `tanh_act`, `clamp_unit`). |
 
-### `experiments/` — software-in-the-loop campaigns
-All under [`sim/`](../sim/). Each crate is a standalone binary that prints a result table.
-See [`REPRODUCE.md`](REPRODUCE.md) for which experiment maps to which paper table.
+### `hal/` & `drivers/` — Pure Hardware Abstraction & BCM2711 Peripherals
+| Crate | Role |
+|---|---|
+| [`hal/`](../hal/) | Pure `RobotBody` trait over `BalanceState` (zero simulation dependencies). |
+| [`drivers/pi4-hal/`](../drivers/pi4-hal/) | BCM2711 GPIO, PWM, and BSC1 I²C register drivers (`Bus` trait + sole `unsafe` MMIO layer). |
+| [`drivers/pi4-body/`](../drivers/pi4-body/) | `RealBody<B: Bus>` (MPU-6050 + TB6612) implementing `hal::RobotBody` ([`HARDWARE_DRIVERS.md`](HARDWARE_DRIVERS.md)). |
 
-The Python files under `sim/` are **optional host-side tooling, not part of any reported
-result**: Gymnasium/MuJoCo environments used for training (`car_env.py`, `minecraft_env.py` +
-`minecraft_steve.xml`/`minecraft_world.xml`/`car_arena.xml` — a blocky-humanoid walking
-testbed), live viewers (`watch_mujoco.py`, `watch_steve_live.py`, `car_rl_watch.py`,
-`view_cartpole.py`, `view_coverage.py`), and the corresponding trainers (`train_steve.py`,
-`car_drive.py`). No Python is needed to reproduce the paper's numbers
-([`ENVIRONMENT.md`](ENVIRONMENT.md) §4).
+### `policies/` — Untrusted Learned Brains (`#![no_std]`, `#![forbid(unsafe_code)]`)
+`policies/cartpole-policy`, `policies/mujoco-pendulum-policy`, `policies/walker-policy`, `policies/nav-policy`, and `policies/humanoid-policy` (binary `weights.bin` via `include_bytes!`). All delegate inference math to `cognition/mlp-infer` and are trained offline under [`training/`](../training/).
 
-### `os/` — seL4 / Microkit system
+### `system/` — seL4 / Microkit Protection Domains & Capability XMLs
 | Path | Role |
 |---|---|
-| [`components/sel4-guard-pd/`](../components/sel4-guard-pd/) | Highest-priority Guard protection domain (the "spinal cord"). |
-| [`components/sel4-memory-pd/`](../components/sel4-memory-pd/) | Cognitive/memory protection domain (the "brain"). |
-| [`components/sel4-actuation-pd/`](../components/sel4-actuation-pd/) | Actuation protection domain (reads `OFF_APPROVED` only). |
-| [`components/reflex-abi/`](../components/reflex-abi/), [`components/brain-os-abi/`](../components/brain-os-abi/) | Shared-memory ABIs between PDs. |
-| [`kernel/reflex.system`](../kernel/reflex.system), [`kernel/reflex-hw.system`](../kernel/reflex-hw.system) | Microkit system descriptions (QEMU and hardware). |
-| [`components/hal/`](../components/hal/), [`drivers/`](../drivers/) | HAL + Raspberry Pi 4 drivers (I2C/UART/GPIO, IMU, camera). |
+| [`system/microkit/reflex.system`](../system/microkit/reflex.system) | 3-page single-writer Microkit system (`sensor_shm`, `proposal_shm`, `approved_shm`) for QEMU. |
+| [`system/microkit/reflex-hw.system`](../system/microkit/reflex-hw.system) | Hardware Microkit system mapping BCM2711 MMIO exclusively into `actuation`. |
+| [`system/sel4-guard-pd/`](../system/sel4-guard-pd/) | Priority-254 Guard PD executing `contextual_guard::ReflexGovernor`. |
+| [`system/sel4-memory-pd/`](../system/sel4-memory-pd/) | Priority-100 untrusted Cognitive PD (`approved_shm` unmapped). |
+| [`system/sel4-actuation-pd/`](../system/sel4-actuation-pd/) | Priority-200 Actuation PD (`--features sim-twin` default, `--features hw-rpi4` for Pi 4). |
 
-### `policies/` — the untrusted "brains" (RL/AI) and perception
-`components/policy`, `nav-policy`, `cartpole-policy`, `humanoid-policy`, `walker-policy`,
-`mujoco-pendulum-policy`, `perception`, `behavior-fsm`, `cartpole-sim`, `imu-filter`.
-Trained host-side under [`training/`](../training/) (PPO/SAC → ONNX → Rust `weights.rs`).
-
-### `scripts/`, `results/`, `docs/`
-[`scripts/reproduce.sh`](../scripts/reproduce.sh) (one-command repro),
-[`scripts/build.sh`](../scripts/build.sh) (full build + static/dynamic analysis),
-[`results/reference/`](../results/reference/) (committed deterministic outputs),
-and this `docs/` tree.
-
-## Workspace layout
-The root [`Cargo.toml`](../Cargo.toml) defines a workspace over all host crates: **one
-`Cargo.lock`** (a single source of truth for dependency versions), one shared `target/`
-directory (each dependency compiles once), and the release profile declared in one place.
-Both invocation styles work and produce identical results:
-
-```sh
-cargo test --release -p safety-memory          # from the workspace root
-(cd components/safety-memory && cargo test --release)   # per-crate, as reproduce.sh does
-```
-
-The `no_std` safety crates remain isolated from the `std` experiment harnesses at the *crate*
-level (separate compilation units, `#![forbid(unsafe_code)]`, `cfg_attr(not(test), no_std)`);
-the workspace only unifies dependency resolution and build caching.
-
-**Excluded from the workspace:** the three seL4 protection domains
-(`components/sel4-guard-pd`, `sel4-memory-pd`, `sel4-actuation-pd`). They build against a
-custom `aarch64-sel4-microkit` target with `-Z build-std` and depend on `tools/rust-sel4`
-(set up per [`ENVIRONMENT.md`](ENVIRONMENT.md) §3), so each keeps its own `Cargo.lock` and is
-built from its own directory.
+### `sim/` & `tools/` — Software-in-the-Loop Campaigns & Tooling
+- [`sim/sim-core/`](../sim/sim-core/): Single canonical 64-bit deterministic LCG PRNG shared across all SiL campaigns.
+- [`sim/cartpole-sim/`](../sim/cartpole-sim/): CartPole and MuJoCo-twin physics implementing `hal::RobotBody`.
+- [`sim/baselines/neural-safety/`](../sim/baselines/neural-safety/): Matched-compute learned-safety baselines (*Neural CBF / Shielded RL / Neural Simplex*) evaluated by `sil-eval`.
+- `sim/sil-*` & `sim/bench-guard`: Standalone deterministic evaluation binaries ([`REPRODUCE.md`](REPRODUCE.md)).
+- [`tools/verify_repro.py`](../tools/verify_repro.py): Cross-platform deterministic diff verifier against `results/reference/`.
+- [`tools/host-sim/`](../tools/host-sim/): Optional Python Gymnasium/MuJoCo/OpenCV viewers and XML arenas.

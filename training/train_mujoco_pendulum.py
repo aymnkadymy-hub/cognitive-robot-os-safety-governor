@@ -6,7 +6,7 @@ a balanced controller, then run the MLP, collect the states it actually visits, 
 expert and retrain — so it learns to correct itself and overcomes the distribution-shift failure of naive
 imitation on this unstable system. Result: MLP (4→32→1) exported no_std (seL4).
 
-Output: components/mujoco-pendulum-policy/src/weights.rs  +  ~/Desktop/mujoco-pendulum.gif
+Output: policies/mujoco-pendulum-policy/src/weights.rs  +  ~/Desktop/mujoco-pendulum.gif
 """
 import os
 import sys
@@ -169,7 +169,7 @@ def vec(name, v):
 
 def emit(w1, b1, w2, b2, refs_in, refs_out):
     out = os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
-                                       "components", "mujoco-pendulum-policy", "src", "weights.rs"))
+                                       "policies", "mujoco-pendulum-policy", "src", "weights.rs"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         f.write("#![allow(clippy::excessive_precision)]\n\n")

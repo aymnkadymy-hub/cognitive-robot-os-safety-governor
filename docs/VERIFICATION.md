@@ -2,64 +2,37 @@
 
 Two complementary, runnable forms of evidence back the formal claims:
 
-1. **Property tests** (`proptest`): each invariant is checked on thousands of randomized inputs.
-   Run with stock `cargo test` — no extra tooling.
-2. **Kani proof harnesses** (`#[kani::proof]`): bounded model-checking proofs over symbolic inputs.
-   Require the [Kani](https://model-checking.github.io/kani/) verifier (`cargo kani`).
+1. **Property & boundary tests** (`#[test]` + `proptest`): each invariant — including fail-closed `NaN`/`±Inf` injection, CRC-32 persistence integrity, static RAM budgets, and 3-page seL4 XML capability isolation — is checked automatically with stock `cargo test --workspace`.
+2. **Kani proof harnesses** (`#[kani::proof]`): bounded model-checking proofs over symbolic inputs (`cargo kani`).
 
-> **Honest scope:** these are *machine-checked* (model checking + property-based), **not** an
-> interactive-prover proof (Coq/Isabelle). Porting the theorems — especially Theorem 3 — to an
-> interactive prover is stated as valuable future work in
-> [`FORMAL_GUARANTEES.md`](FORMAL_GUARANTEES.md) §7.4.
+> **Honest scope:** these are *machine-checked* (model checking + property-based), **not** an interactive-prover proof (Coq/Isabelle); see [`FORMAL_GUARANTEES.md`](FORMAL_GUARANTEES.md) §7.4.
 
-## Theorem ↔ evidence
+## Theorem & Architectural Boundary ↔ Evidence
 
-| Theorem (see FORMAL_GUARANTEES.md) | Property tests | Kani proof harness |
+| Guarantee (see FORMAL_GUARANTEES.md & GOVERNOR_CONTRACT.md) | Unit / Property / Integration tests | Kani proof harness |
 |---|---|---|
-| **Thm 1** — envelope containment `a* ∈ B0` | `never_exceeds_static_envelope`, `proptests::effective_limit_within_static`, `proptests::preload_clamps_to_envelope` (safety-memory) | `safety-memory::proof_effective_limit_within_static`; `reflex-abi::proof_enforce_limit_within_envelope`; `brain-os-abi::proof_enforce_limits_bounds_finite` |
-| **Thm 2** — monotone tightening | `incident_tightens_its_region`, `monotone_tightening_only`, `proptests::record_incident_only_tightens`, `transfer_makes_fresh_memory_cautious` (safety-memory) | (covered by `proof_effective_limit_within_static` + the OOD/evasion tighten-only proofs below) |
-| **Thm 3** — verification preservation | `golden_bits_effective_limit`, `audit_no_nondeterministic_math` (safety-memory) — the audit enforces deterministic, bounded math so the kernel proof stays input-independent | — (the invariant it rests on, `Λ ≤ L0`, is proven by `proof_effective_limit_within_static`) |
-| **Thm 4** — clearance braking barrier | `braking_guarantee_never_violates`, `bad_brain_kept_safe_in_sim`, `zero_speed_at_or_inside_margin`, `proptests::safe_speed_*`, `proptests::braking_guarantee_never_violates` (clearance-guard) | `clearance-guard::proof_safe_speed_zero_within_margin`; `reactive-evasion::proof_safe_approach_stops_at_margin` |
-| **Thm 5′** — bounded relaxation floor `L_floor ≤ Λ ≤ L0` | `evidence_based_forgetting_recovers_then_never_exceeds`, `new_incident_resets_evidence`, `proptests::forgetting_preserves_ceiling` (safety-memory) | `safety-memory::proof_effective_limit_within_static` (cap at `L0` holds under relaxation) |
-| Memory bound `|M| ≤ CAP` | `proptests::count_never_exceeds_cap` (safety-memory) | `safety-memory::proof_count_within_cap` |
-| Learned risk ≤ envelope | `never_exceeds_static_envelope`, `proptests::safe_bound_never_exceeds_static`, `proptests::risk_finite_in_unit_interval`, `generalizes_to_unseen_values` (safety-model) | — |
-| OOD gate tightens only | (safety-memory tighten-only tests apply) | `ood-detector::proof_tighten_if_ood_never_raises_bound`, `ood-detector::proof_zero_distance_at_mean` |
-| Brain-stall → stop / watchdog | (sim `sil-experiments §8`; seL4 `sel4-guard-pd`) | `brain-os-abi::proof_govern_stops_on_stall`, `reflex-abi::proof_heartbeat_stalled_correct` |
-| IMU filter stays finite | (imu-filter property tests) | `imu-filter::proof_update_stays_finite` |
-
-## Test inventory (per verified crate)
-
-| Crate | `#[test]` | proptest blocks | Kani proofs |
-|---|---|---|---|
-| `safety-memory` | 14 | 3 | 2 |
-| `clearance-guard` | 13 | 7 | 1 |
-| `safety-model` | 7 | 1 | 0 |
-| `ood-detector` | 8 | 1 | 2 |
-| `imu-filter` | 7 | 1 | 1 |
-| `reactive-evasion` | 4 | 0 | 2 |
-| `reflex-abi` | 8 | 5 | 2 |
-| `brain-os-abi` | 9 | 4 | 2 |
+| **Thm 1** — envelope containment `a* ∈ B0` & fail-closed `NaN` | `never_exceeds_static_envelope`, `nonfinite_state_and_commands_fail_closed`, `proptests::effective_limit_within_static` (`safety-memory`); `enforce_limits_and_govern_are_fail_closed_on_nan_inf_and_stall`, `proptests::enforce_limits_always_finite_for_any_f32` (`governor-abi`) | `safety-memory::proof_effective_limit_within_static`; `governor-abi::proof_enforce_limit_within_envelope` |
+| **Thm 2** — monotone tightening | `incident_tightens_its_region`, `monotone_tightening_only`, `proptests::record_incident_only_tightens`, `transfer_makes_fresh_memory_cautious` (`safety-memory`) | `safety-memory::proof_effective_limit_within_static` |
+| **Thm 3** — verification preservation & deterministic math | `golden_bits_effective_limit`, `audit_no_nondeterministic_math` (`safety-memory`, `clearance-guard`, `safety-model`, `ood-detector`, `imu-filter`); `nonfinite_vector_does_not_poison_memory_and_no_std_math_is_unified` (`neural-memory`) | `safety-memory::proof_effective_limit_within_static` |
+| **Thm 4** — clearance braking barrier & `NaN` stop | `braking_guarantee_never_violates`, `bad_brain_kept_safe_in_sim`, `nan_and_nonfinite_inputs_fail_closed_to_zero`, `proptests::*` (`clearance-guard`); `nonfinite_inputs_fail_closed_to_zero` (`reactive-evasion`) | `clearance-guard::proof_safe_speed_zero_within_margin`; `reactive-evasion::proof_safe_approach_stops_at_margin` |
+| **Thm 5′** — bounded relaxation floor `L_floor ≤ Λ ≤ L0` | `evidence_based_forgetting_recovers_then_never_exceeds`, `new_incident_resets_evidence`, `proptests::forgetting_preserves_ceiling` (`safety-memory`) | `safety-memory::proof_effective_limit_within_static` |
+| **Assumption (A2)** — seL4 single-writer MMU isolation & 3-PD reflex loop | `microkit_system_descriptions_enforce_least_privilege_single_writer_shm`, `forbid_unsafe_code_is_enforced_outside_mmio_and_sel4_entrypoints`, `full_3pd_isolated_shm_closed_loop_balances_and_catches_brain_stall` (`contextual-guard`); `seqlock_frames_roundtrip_and_detect_odd_torn_writes` (`governor-abi`) | `governor-abi::proof_govern_stops_on_stall` |
+| Memory bound `|M| ≤ CAP`, static RAM (`2080 B`), & `SMEM` CRC-32 | `proptests::count_never_exceeds_cap`, `export_and_import_reject_undersized_and_corrupted_buffers` (`safety-memory`); `static_ram_and_ipc_page_budgets_hold` (`contextual-guard`) | `safety-memory::proof_count_within_cap` |
+| OOD gate tightens only & flags `NaN` | `nonfinite_inputs_flag_ood_and_fail_closed`, `proptests::tighten_if_ood_never_raises_bound` (`ood-detector`) | `ood-detector::proof_tighten_if_ood_never_raises_bound`, `ood-detector::proof_zero_distance_at_mean` |
+| Typed physical state & hardware driver fail-closed PWM | `balance_state_unifies_coordinate_conventions_without_index_confusion` (`governor-abi`); `real_body_maps_imu_pitch_to_theta_slot_not_cart_x`, `duty_maps_magnitude` (`pi4-body`) | `imu-filter::proof_update_stays_finite` |
 
 ## How to run
 
 ```sh
-# Property tests (the theorems on thousands of inputs) — no extra tooling:
-(cd components/safety-memory   && cargo test --release)   # → 14 passed
-(cd components/clearance-guard && cargo test --release)   # → 13 passed
-(cd components/safety-model    && cargo test --release)   # →  7 passed
-# …and ood-detector, imu-filter, reactive-evasion, reflex-abi, brain-os-abi
+# All unit, property, and architectural boundary tests across the workspace:
+cargo test --workspace --release
 
-# Kani proofs (optional; requires `cargo install --locked kani-verifier && cargo kani setup`):
-(cd components/safety-memory   && cargo kani)
-(cd components/clearance-guard && cargo kani)
-(cd components/ood-detector    && cargo kani)
+# Deterministic bit-for-bit reproduction against results/reference/{B,C,D,F}-*.txt:
+python3 tools/verify_repro.py
+
+# Optional Kani formal proofs (requires `cargo install --locked kani-verifier && cargo kani setup`):
+(cd governor/safety-memory   && cargo kani)
+(cd governor/clearance-guard && cargo kani)
+(cd governor/ood-detector    && cargo kani)
+(cd abi/governor-abi         && cargo kani)
 ```
-
-Reference test logs are committed under
-[`results/reference/A-proptest-*.txt`](../results/reference/).
-
-## The "no non-deterministic math" audit
-Several crates include an `audit_no_nondeterministic_math` test that scans the source to forbid
-constructs that would make outputs platform- or order-dependent (e.g. unordered float reductions).
-This is what makes the experimental results bit-for-bit reproducible and keeps the kernel-side
-proof (Thm 3) independent of memory contents.

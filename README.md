@@ -79,27 +79,36 @@ against a custom `aarch64-sel4-microkit` target. The conceptual grouping request
 ```
 Repository/
 ├── README.md                  ← you are here
-├── Cargo.toml                 ← workspace root (all host crates; seL4 PDs excluded)
+├── Cargo.toml                 ← workspace root ([workspace.dependencies]; seL4 PDs excluded)
 ├── LICENSE, CITATION.cff
-├── components/                ← Rust no_std crates (the system)
+├── abi/
+│   └── governor-abi/          ← canonical Brain↔Guard↔Actuation contract, typed state, seqlock, CRC32
+├── governor/                  ← verified Rust no_std safety crates (#![forbid(unsafe_code)])
 │   ├── safety-memory/         ← adaptive tighten-only envelope  (Claim A — core invention)
 │   ├── clearance-guard/       ← clearance braking barrier (Thm 4)
 │   ├── safety-model/          ← learned per-context risk bound
-│   ├── contextual-guard/      ← context → effective-limit selection
 │   ├── ood-detector/          ← Mahalanobis OOD gate
-│   ├── memory/, world-memory/ ← neural-semantic memory + persistence
-│   ├── sel4-guard-pd/ …-memory-pd/ …-actuation-pd/   ← seL4/Microkit protection domains
-│   └── …policies, perception, ABIs, HAL…
-├── sim/                       ← software-in-the-loop EXPERIMENTS (each crate prints a result table)
+│   ├── reactive-evasion/      ← velocity-obstacle safe-approach cap
+│   └── contextual-guard/      ← multi-modal guardian + seL4 ReflexGovernor + architecture gates
+├── cognition/                 ← no_std neural-semantic memory, filtering & shared MLP inference
+│   ├── neural-memory/, world-memory/ ← vector store, 3-tier recall, CRC32 persistence, spatial map
+│   └── imu-filter/, behavior-fsm/, mlp-infer/
+├── hal/                       ← pure RobotBody hardware abstraction (zero simulation dependencies)
+├── drivers/                   ← Raspberry Pi 4 BCM2711 MMIO HAL (pi4-hal) + MPU6050/TB6612 (pi4-body)
+├── policies/                  ← untrusted RL policies (cartpole, pendulum, walker, nav, humanoid)
+├── system/                    ← seL4 / Microkit protection domains & 3-page isolated XML descriptions
+│   ├── microkit/              ← reflex.system (QEMU) + reflex-hw.system (Raspberry Pi 4)
+│   └── sel4-guard-pd/, sel4-memory-pd/, sel4-actuation-pd/ (--features sim-twin | hw-rpi4)
+├── sim/                       ← software-in-the-loop EXPERIMENTS, physics twin & baselines
+│   ├── sim-core/, cartpole-sim/, baselines/neural-safety/
 │   ├── sil-eval/              ← B) multi-environment evaluation + 95% CI
 │   ├── sil-experiments/       ← C) 12-test reviewer battery
 │   ├── sil-ablation/          ← D) Pareto / mechanistic ablation
 │   ├── sil-stress/            ← F) stress / break battery
 │   ├── bench-guard/           ← E) guard-decision timing
 │   └── …clearance, ood, generalize, campaign, adversarial…
-├── kernel/                    ← seL4 system descriptions (reflex.system)
-├── drivers/                   ← Raspberry Pi 4 HAL + body drivers (I2C/UART/GPIO)
-├── training/                  ← host-side RL training (PPO/SAC) → ONNX → Rust weights
+├── tools/                     ← verify_repro.py (reference diff lever) + host-sim/ Python viewers
+├── training/                  ← host-side RL training (PPO/SAC) → Rust / binary weights
 ├── scripts/                   ← reproduce.sh (one command) + build.sh + md2pdf.py
 ├── results/reference/         ← committed deterministic reference outputs (the ground truth)
 └── docs/                      ← all documentation (see below)
@@ -109,6 +118,9 @@ Repository/
 | Document | Purpose |
 |---|---|
 | [`docs/REPOSITORY_MAP.md`](docs/REPOSITORY_MAP.md) | Concept → path map, crate-by-crate index |
+| [`docs/GOVERNOR_CONTRACT.md`](docs/GOVERNOR_CONTRACT.md) | Normative ABI, typed physical state, 3-page seL4 MMU isolation, and fail-closed `NaN` rules |
+| [`docs/HARDWARE_DRIVERS.md`](docs/HARDWARE_DRIVERS.md) | Pure `hal` contract, BCM2711 MMIO map, wiring, and `--features hw-rpi4` deployment |
+| [`docs/OOD_INTEGRATION.md`](docs/OOD_INTEGRATION.md) | Mahalanobis OOD calibration (`sil-ood`) and tighten-only online enforcement |
 | [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md) | Exact toolchain + optional seL4/QEMU container setup |
 | [`docs/REPRODUCE.md`](docs/REPRODUCE.md) | One-command + per-experiment reproduction, expected outputs |
 | [`docs/EVALUATION.md`](docs/EVALUATION.md) | Multi-environment evaluation (fairness protocol + tables) |
