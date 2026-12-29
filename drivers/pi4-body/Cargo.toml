@@ -10,7 +10,7 @@ name = "pi4_body"
 path = "src/lib.rs"
 
 [dependencies]
-hal = { path = "../../components/hal" }
-pi4-hal = { path = "../pi4-hal" }
-imu-filter = { path = "../../components/imu-filter" }
-libm = "0.2"
+hal.workspace = true
+pi4-hal.workspace = true
+imu-filter.workspace = true
+libm.workspace = true

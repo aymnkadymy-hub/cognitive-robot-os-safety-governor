@@ -27,11 +27,10 @@ type Mem = SafetyMemory<CAP, 2>;
 struct Rng(u64);
 impl Rng {
     fn f(&mut self) -> f32 {
-        self.0 = self
-            .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 40) as f32) / ((1u64 << 24) as f32)
+        let mut lcg = sim_core::Lcg(self.0);
+        let out = lcg.next_f32();
+        self.0 = lcg.0;
+        out
     }
     fn span(&mut self, a: f32, b: f32) -> f32 {
         a + (b - a) * self.f()

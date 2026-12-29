@@ -10,6 +10,6 @@ name = "sil-realworld"
 path = "src/main.rs"
 
 [dependencies]
-behavior-fsm = { path = "../../components/behavior-fsm" }
-world-memory = { path = "../../components/world-memory" }
-brain-os-abi = { path = "../../components/brain-os-abi" }
+behavior-fsm.workspace = true
+world-memory.workspace = true
+governor-abi.workspace = true

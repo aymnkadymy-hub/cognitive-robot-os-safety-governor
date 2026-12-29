@@ -1,0 +1,10 @@
+[package]
+name = "sim-core"
+version = "0.1.0"
+edition = "2021"
+description = "Shared deterministic Software-in-the-Loop PRNG (64-bit LCG) and source-level determinism audit helpers"
+license = "MIT"
+
+[lib]
+name = "sim_core"
+path = "src/lib.rs"

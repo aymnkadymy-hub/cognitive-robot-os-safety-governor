@@ -5,7 +5,7 @@ Step B-1: from balancing a pendulum → learning to **walk** (a foundational mot
 Real reinforcement learning (PPO, stable-baselines3). We export the actor network
 (17→64→64→6, tanh) as Rust no_std weights.
 
-Output: components/walker-policy/src/weights.rs  +  ~/Desktop/mujoco-walker.gif
+Output: policies/walker-policy/src/weights.rs  +  ~/Desktop/mujoco-walker.gif
 Usage: train_walker.py [total_timesteps]
 """
 import os
@@ -93,7 +93,7 @@ def export_policy(model):
 
     n_in, h1, h2, n_out = w0.shape[1], w0.shape[0], w1.shape[0], wa.shape[0]
     out = os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
-                                       "components", "walker-policy", "src", "weights.rs"))
+                                       "policies", "walker-policy", "src", "weights.rs"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         f.write("#![allow(clippy::excessive_precision, clippy::large_const_arrays)]\n\n")

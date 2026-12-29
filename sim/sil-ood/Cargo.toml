@@ -6,8 +6,9 @@ description = "Software-in-the-loop demo of the Mahalanobis OOD tighten-only saf
 license = "MIT"
 
 [dependencies]
-# Same crates that run on seL4 (SIL principle: one codebase for both host and target).
-hal = { path = "../../components/hal" }
-mujoco-pendulum-policy = { path = "../../components/mujoco-pendulum-policy" }
-safety-model = { path = "../../components/safety-model" }
-ood-detector = { path = "../../components/ood-detector" }
+cartpole-sim.workspace = true
+governor-abi.workspace = true
+hal.workspace = true
+mujoco-pendulum-policy.workspace = true
+ood-detector.workspace = true
+safety-model.workspace = true

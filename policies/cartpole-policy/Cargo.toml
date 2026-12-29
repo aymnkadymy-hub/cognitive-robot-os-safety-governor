@@ -1,0 +1,13 @@
+[package]
+name = "cartpole-policy"
+version = "0.1.0"
+edition = "2021"
+description = "no_std trained neural policy (4->32->1) for cartpole balancing"
+license = "MIT"
+
+[lib]
+name = "cartpole_policy"
+path = "src/lib.rs"
+
+[dependencies]
+mlp-infer.workspace = true

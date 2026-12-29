@@ -1,0 +1,28 @@
+[package]
+name = "microkit-actuation-pd"
+version = "0.1.0"
+edition = "2021"
+description = "seL4 Actuation/Body PD: feature-selectable MuJoCo twin (`sim-twin`) or Raspberry Pi 4 BCM2711 (`hw-rpi4`)"
+license = "MIT"
+
+[[bin]]
+name = "microkit-actuation-pd"
+path = "src/main.rs"
+
+[features]
+default = ["sim-twin"]
+sim-twin = ["dep:cartpole-sim"]
+hw-rpi4 = ["dep:pi4-hal", "dep:pi4-body"]
+
+[dependencies]
+sel4-microkit = { path = "../../tools/rust-sel4/crates/sel4-microkit", default-features = false }
+sel4-shared-memory = { path = "../../tools/rust-sel4/crates/sel4-shared-memory" }
+governor-abi = { path = "../../abi/governor-abi" }
+hal = { path = "../../hal" }
+cartpole-sim = { path = "../../sim/cartpole-sim", optional = true }
+pi4-hal = { path = "../../drivers/pi4-hal", optional = true }
+pi4-body = { path = "../../drivers/pi4-body", optional = true }
+
+[profile.release]
+panic = "abort"
+lto = true

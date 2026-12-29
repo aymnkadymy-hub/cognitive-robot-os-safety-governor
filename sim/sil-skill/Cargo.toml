@@ -10,6 +10,6 @@ name = "sil-skill"
 path = "src/main.rs"
 
 [dependencies]
-brain-os-abi = { path = "../../components/brain-os-abi" }
-neural-memory = { path = "../../components/memory" }
-walker-policy = { path = "../../components/walker-policy" }
+governor-abi.workspace = true
+neural-memory.workspace = true
+walker-policy.workspace = true

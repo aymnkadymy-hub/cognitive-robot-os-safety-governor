@@ -1,7 +1,7 @@
 //! # Software-in-the-Loop + viewer feed (cartpole)
 //!
 //! Closes the loop (cartpole-sim physics ↔ trained policy ↔ safety layer) using the same
-//! seL4 crates, and writes the trajectory to CSV for visualization by `sim/view_cartpole.py`.
+//! seL4 crates, and writes the trajectory to CSV for visualization by `tools/host-sim/view_cartpole.py`.
 //!
 //! The task is configurable via command-line arguments:
 //!   sil-cartpole [target_x] [initial_theta] [out.csv]
@@ -9,8 +9,8 @@
 
 use cartpole_policy::command;
 use cartpole_sim::{step, State, FALL_ANGLE, FORCE_MAG};
+use governor_abi::enforce_limit;
 use neural_memory::NeuralMemory;
-use reflex_abi::enforce_limit;
 use std::io::Write;
 
 const STEPS: usize = 500;
@@ -20,10 +20,12 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let target_x: f32 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(0.0);
     let theta0: f32 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(0.05);
-    let out_path = args
-        .get(3)
-        .cloned()
-        .unwrap_or_else(|| format!("{}/cartpole_trajectory.csv", env!("CARGO_MANIFEST_DIR")));
+    let out_path = args.get(3).cloned().unwrap_or_else(|| {
+        format!(
+            "{}/../../target/cartpole_trajectory.csv",
+            env!("CARGO_MANIFEST_DIR")
+        )
+    });
 
     let mut s = State::upright(theta0);
     let mut mem = Box::new(NeuralMemory::<512, 4>::new());
@@ -76,7 +78,10 @@ fn main() {
         mem.len()
     );
     println!("[SIL] trajectory written: {}", out_path);
-    println!("[SIL] view it:  python3 sim/view_cartpole.py {}", out_path);
+    println!(
+        "[SIL] view it:  python3 tools/host-sim/view_cartpole.py {}",
+        out_path
+    );
     if fell_at.is_some() {
         std::process::exit(1);
     }

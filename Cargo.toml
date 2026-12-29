@@ -1,35 +1,32 @@
-# Workspace root — one lockfile, one target/ dir, shared release profile.
-# The three seL4/Microkit protection domains are excluded: they build against a custom
-# aarch64-sel4-microkit target with `-Z build-std` and path-deps under tools/rust-sel4
-# (see docs/ENVIRONMENT.md §3), so they are built separately from their own directories.
+# Workspace root — single lockfile, single target/ directory, centralized [workspace.dependencies].
+# The three seL4/Microkit protection domains under system/sel4-*-pd are excluded from host workspace
+# builds because they target custom `aarch64-sel4-microkit` with `-Z build-std` and `tools/rust-sel4`.
 [workspace]
 resolver = "2"
 members = [
-    "components/behavior-fsm",
-    "components/brain-os-abi",
-    "components/cartpole-policy",
-    "components/cartpole-sim",
-    "components/clearance-guard",
-    "components/contextual-guard",
-    "components/hal",
-    "components/humanoid-policy",
-    "components/imu-filter",
-    "components/memory",
-    "components/mujoco-pendulum-policy",
-    "components/nav-policy",
-    "components/neural-safety",
-    "components/ood-detector",
-    "components/perception",
-    "components/policy",
-    "components/reactive-evasion",
-    "components/reflex-abi",
-    "components/safety-memory",
-    "components/safety-model",
-    "components/walker-policy",
-    "components/world-memory",
+    "abi/governor-abi",
+    "cognition/behavior-fsm",
+    "cognition/imu-filter",
+    "cognition/mlp-infer",
+    "cognition/neural-memory",
+    "cognition/world-memory",
     "drivers/pi4-body",
     "drivers/pi4-hal",
+    "governor/clearance-guard",
+    "governor/contextual-guard",
+    "governor/ood-detector",
+    "governor/reactive-evasion",
+    "governor/safety-memory",
+    "governor/safety-model",
+    "hal",
+    "policies/cartpole-policy",
+    "policies/humanoid-policy",
+    "policies/mujoco-pendulum-policy",
+    "policies/nav-policy",
+    "policies/walker-policy",
+    "sim/baselines/neural-safety",
     "sim/bench-guard",
+    "sim/cartpole-sim",
     "sim/sil-ablation",
     "sim/sil-adaptive-safety",
     "sim/sil-adversarial",
@@ -47,12 +44,41 @@ members = [
     "sim/sil-skill",
     "sim/sil-stress",
     "sim/sil-world",
+    "sim/sim-core",
 ]
 exclude = [
-    "components/sel4-actuation-pd",
-    "components/sel4-guard-pd",
-    "components/sel4-memory-pd",
+    "system/sel4-actuation-pd",
+    "system/sel4-guard-pd",
+    "system/sel4-memory-pd",
 ]
+
+[workspace.dependencies]
+libm = "0.2"
+proptest = "1"
+
+behavior-fsm = { path = "cognition/behavior-fsm" }
+cartpole-policy = { path = "policies/cartpole-policy" }
+cartpole-sim = { path = "sim/cartpole-sim" }
+clearance-guard = { path = "governor/clearance-guard" }
+contextual-guard = { path = "governor/contextual-guard" }
+governor-abi = { path = "abi/governor-abi" }
+hal = { path = "hal" }
+humanoid-policy = { path = "policies/humanoid-policy" }
+imu-filter = { path = "cognition/imu-filter" }
+mlp-infer = { path = "cognition/mlp-infer" }
+mujoco-pendulum-policy = { path = "policies/mujoco-pendulum-policy" }
+nav-policy = { path = "policies/nav-policy" }
+neural-memory = { path = "cognition/neural-memory" }
+neural-safety = { path = "sim/baselines/neural-safety" }
+ood-detector = { path = "governor/ood-detector" }
+pi4-body = { path = "drivers/pi4-body" }
+pi4-hal = { path = "drivers/pi4-hal" }
+reactive-evasion = { path = "governor/reactive-evasion" }
+safety-memory = { path = "governor/safety-memory" }
+safety-model = { path = "governor/safety-model" }
+sim-core = { path = "sim/sim-core" }
+walker-policy = { path = "policies/walker-policy" }
+world-memory = { path = "cognition/world-memory" }
 
 [profile.release]
 opt-level = 3

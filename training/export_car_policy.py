@@ -2,7 +2,7 @@
 """Export the driving policy (PPO MLP) to Rust `no_std` weights (Bridge B: deploying a learned brain on seL4-ready).
 
 Policy: obs(11) → Linear(11,64)→tanh → Linear(64,64)→tanh → action_net(64,2) = [steer, throttle].
-Writes `components/nav-policy/src/weights.rs` + verification samples (SIL-match).
+Writes `policies/nav-policy/src/weights.rs` + verification samples (SIL-match).
 """
 import os
 
@@ -35,7 +35,7 @@ for _ in range(6):
     act, _ = m.predict(obs, deterministic=True)
     samples.append((obs, np.asarray(act, np.float32)))
 
-out = os.path.join(ROOT, "components", "nav-policy", "src", "weights.rs")
+out = os.path.join(ROOT, "policies", "nav-policy", "src", "weights.rs")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w") as f:
     f.write("//! Driving policy weights exported from PPO (auto-generated — do not edit manually).\n")

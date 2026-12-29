@@ -9,15 +9,12 @@ use std::hint::black_box;
 use std::time::Instant;
 
 use clearance_guard::ClearanceGuard;
+use governor_abi::BalanceState;
 use safety_memory::SafetyMemory;
 use safety_model::SafetyModel;
 
 fn danger_features(s: &[f32; 4]) -> [f32; 3] {
-    [
-        (s[1].abs() / 0.2).min(1.0),
-        (s[3].abs() / 3.0).min(1.0),
-        (s[0].abs() / 4.0).min(1.0),
-    ]
+    BalanceState::from_mujoco(s[0], s[1], s[2], s[3]).danger_features()
 }
 
 fn main() {

@@ -5,7 +5,7 @@ Behavioural cloning: generate data from a working PD controller (state → comma
 (4→32→1) to learn the control function. At runtime: network output → safety layer → force.
 Demonstrates: train on host, run identical inference on seL4 (SIL).
 
-Output: components/cartpole-policy/src/weights.rs
+Output: policies/cartpole-policy/src/weights.rs
 """
 import os
 import subprocess  # nosec B404  # fixed command (rustfmt), no user input
@@ -108,7 +108,7 @@ def vec(name, v):
 
 def emit(W1, b1, W2, b2, refs_in, refs_out):
     out = os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
-                                       "components", "cartpole-policy", "src", "weights.rs"))
+                                       "policies", "cartpole-policy", "src", "weights.rs"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         f.write("#![allow(clippy::excessive_precision)]\n\n")

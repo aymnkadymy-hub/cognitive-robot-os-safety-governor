@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sim"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "host-sim"))
 import numpy as np  # noqa: E402
 from car_env import CarEnv  # noqa: E402
 from stable_baselines3 import PPO  # noqa: E402

@@ -10,7 +10,7 @@
 //! Same crates that run on seL4 (SIL principle) — this represents exactly what the OS
 //! executes on the kernel.
 
-use brain_os_abi::{govern, heartbeat_stalled};
+use governor_abi::{govern, heartbeat_stalled};
 use neural_memory::NeuralMemory;
 use walker_policy::{command, weights};
 

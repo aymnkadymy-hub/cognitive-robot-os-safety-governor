@@ -1,6 +1,6 @@
-# CI — verifies the artifact's central claim on every push: the code builds, the
-# theorems' property tests pass, and the deterministic experiments reproduce the committed
-# reference outputs bit-for-bit (timing lines, which are host-dependent, are excluded).
+# CI — verifies build, formatting, lints, bare-metal no_std target compatibility,
+# formal property/architecture gates, and bit-for-bit deterministic reproduction of
+# committed reference outputs on every push and pull request.
 name: CI
 
 on:
@@ -14,15 +14,16 @@ env:
 
 jobs:
   reproduce:
-    name: Tests + deterministic reproduction
+    name: Tests + bare-metal no_std + deterministic reproduction
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust (stable)
+      - name: Install Rust (stable + aarch64-unknown-none)
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+          targets: aarch64-unknown-none
 
       - uses: Swatinem/rust-cache@v2
 
@@ -32,30 +33,21 @@ jobs:
       - name: Workspace compiles (all crates, all targets)
         run: cargo check --workspace --all-targets --release
 
+      - name: Bare-metal no_std target check (aarch64-unknown-none)
+        run: |
+          cargo check --target aarch64-unknown-none --release \
+            -p governor-abi -p safety-memory -p clearance-guard -p safety-model \
+            -p ood-detector -p reactive-evasion -p contextual-guard \
+            -p neural-memory -p world-memory -p imu-filter -p behavior-fsm -p mlp-infer \
+            -p hal -p pi4-hal -p pi4-body \
+            -p cartpole-policy -p mujoco-pendulum-policy -p walker-policy -p nav-policy -p humanoid-policy \
+            -p cartpole-sim -p neural-safety
+
       - name: Lint (clippy, deny warnings)
         run: cargo clippy --workspace --all-targets --release -- -D warnings
 
-      - name: A) Property tests — the theorems, machine-checked
+      - name: A) Property tests + seL4/RAM/unsafe architecture gates
         run: cargo test --workspace --release
 
-      - name: B) Multi-environment evaluation reproduces the reference
-        run: |
-          cargo run --release -p sil-eval > my-B.txt
-          diff <(grep -E '^\[eval\]|^=== environment' my-B.txt) \
-               <(grep -E '^\[eval\]|^=== environment' results/reference/B-sil-eval.txt)
-
-      - name: C) Experiment battery reproduces the reference (timing lines excluded)
-        run: |
-          cargo run --release -p sil-experiments > my-C.txt
-          diff <(grep -vE 'ns/call| ns ' my-C.txt) \
-               <(grep -vE 'ns/call| ns ' results/reference/C-sil-experiments.txt)
-
-      - name: D) Pareto ablation reproduces the reference
-        run: |
-          cargo run --release -p sil-ablation > my-D.txt
-          diff my-D.txt results/reference/D-sil-ablation.txt
-
-      - name: F) Stress battery reproduces the reference
-        run: |
-          cargo run --release -p sil-stress > my-F.txt
-          diff my-F.txt results/reference/F-sil-stress.txt
+      - name: B/C/D/F) Deterministic reference reproduction
+        run: python3 tools/verify_repro.py

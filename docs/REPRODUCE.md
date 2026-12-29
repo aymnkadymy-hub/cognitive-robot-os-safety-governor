@@ -26,9 +26,9 @@ This prints, in order:
 | Pareto / mechanistic ablation | `(cd sim/sil-ablation && cargo run --release)` | [`results/reference/D-sil-ablation.txt`](../results/reference/D-sil-ablation.txt) |
 | Guard-decision timing | `(cd sim/bench-guard && cargo run --release)` | [`results/reference/E-bench-guard.txt`](../results/reference/E-bench-guard.txt) |
 | Stress / break battery | `(cd sim/sil-stress && cargo run --release)` | [`results/reference/F-sil-stress.txt`](../results/reference/F-sil-stress.txt) |
-| Theorem 1–3 (envelope, tightening, verification-preservation) | `(cd components/safety-memory && cargo test --release)` | [`results/reference/A-proptest-safety-memory.txt`](../results/reference/A-proptest-safety-memory.txt) |
-| Theorem 4 (clearance braking barrier) | `(cd components/clearance-guard && cargo test --release)` | [`results/reference/A-proptest-clearance-guard.txt`](../results/reference/A-proptest-clearance-guard.txt) |
-| Learned-risk bound ≤ envelope | `(cd components/safety-model && cargo test --release)` | [`results/reference/A-proptest-safety-model.txt`](../results/reference/A-proptest-safety-model.txt) |
+| Theorem 1–3 (envelope, tightening, verification-preservation) | `cargo test --release -p safety-memory` | [`results/reference/A-proptest-safety-memory.txt`](../results/reference/A-proptest-safety-memory.txt) |
+| Theorem 4 (clearance braking barrier) | `cargo test --release -p clearance-guard` | [`results/reference/A-proptest-clearance-guard.txt`](../results/reference/A-proptest-clearance-guard.txt) |
+| Learned-risk bound ≤ envelope | `cargo test --release -p safety-model` | [`results/reference/A-proptest-safety-model.txt`](../results/reference/A-proptest-safety-model.txt) |
 
 Additional SiL campaigns (supporting figures): `sim/sil-clearance` (67→0 hidden-hazard demo),
 `sim/sil-ood` (OOD detection ROC/recall/precision), `sim/sil-generalize` (similarity-generalization

@@ -1,0 +1,13 @@
+[package]
+name = "mlp-infer"
+version = "0.1.0"
+edition = "2021"
+description = "Shared no_std, allocation-free, unsafe-free dense MLP inference primitives (ReLU/Tanh + binary LE weight decoding)"
+license = "MIT"
+
+[lib]
+name = "mlp_infer"
+path = "src/lib.rs"
+
+[dependencies]
+libm.workspace = true
