@@ -2,7 +2,7 @@
 name = "microkit-memory-pd"
 version = "0.1.0"
 edition = "2021"
-description = "seL4 Cognitive (brain) PD: perception-of-state -> neural memory -> trained policy"
+description = "seL4 Cognitive (brain) PD: RO sensor_shm -> neural memory -> trained policy -> RW proposal_shm"
 license = "MIT"
 
 [[bin]]
@@ -12,9 +12,9 @@ path = "src/main.rs"
 [dependencies]
 sel4-microkit = { path = "../../tools/rust-sel4/crates/sel4-microkit", default-features = false }
 sel4-shared-memory = { path = "../../tools/rust-sel4/crates/sel4-shared-memory" }
-neural-memory = { path = "../memory" }
-mujoco-pendulum-policy = { path = "../mujoco-pendulum-policy" }
-reflex-abi = { path = "../reflex-abi" }
+governor-abi = { path = "../../abi/governor-abi" }
+mujoco-pendulum-policy = { path = "../../policies/mujoco-pendulum-policy" }
+neural-memory = { path = "../../cognition/neural-memory" }
 
 [profile.release]
 panic = "abort"
