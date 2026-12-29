@@ -1,0 +1,16 @@
+[package]
+name = "governor-abi"
+version = "0.1.0"
+edition = "2021"
+description = "Canonical no_std ABI & domain contract: typed state, 3-page seqlock IPC frames, fail-closed safety clamps, GovResult, and IEEE CRC32"
+license = "MIT"
+
+[lib]
+name = "governor_abi"
+path = "src/lib.rs"
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

@@ -1,0 +1,23 @@
+[package]
+name = "contextual-guard"
+version = "0.1.0"
+edition = "2021"
+description = "System-wide adaptive safety compositor: ContextualGuardian + seL4 ReflexGovernor (SafetyMemory + SafetyModel + OOD + ClearanceGuard)"
+license = "MIT"
+
+[lib]
+name = "contextual_guard"
+path = "src/lib.rs"
+
+[dependencies]
+clearance-guard.workspace = true
+governor-abi.workspace = true
+ood-detector.workspace = true
+safety-memory.workspace = true
+safety-model.workspace = true
+
+[dev-dependencies]
+cartpole-sim.workspace = true
+hal.workspace = true
+mujoco-pendulum-policy.workspace = true
+neural-memory.workspace = true

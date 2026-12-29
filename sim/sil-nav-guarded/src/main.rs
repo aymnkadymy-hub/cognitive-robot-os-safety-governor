@@ -21,11 +21,10 @@ const RAY_ANGLES: [f32; 7] = [-90.0, -55.0, -25.0, 0.0, 25.0, 55.0, 90.0];
 struct Rng(u64);
 impl Rng {
     fn f(&mut self) -> f32 {
-        self.0 = self
-            .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 33) as f32) / (1u64 << 31) as f32
+        let mut inner = sim_core::Lcg(self.0);
+        let out = inner.next_f32_31();
+        self.0 = inner.0;
+        out
     }
 }
 

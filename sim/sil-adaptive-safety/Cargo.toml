@@ -10,4 +10,4 @@ name = "sil-adaptive-safety"
 path = "src/main.rs"
 
 [dependencies]
-safety-memory = { path = "../../components/safety-memory" }
+safety-memory.workspace = true

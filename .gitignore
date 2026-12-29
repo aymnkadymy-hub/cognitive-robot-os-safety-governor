@@ -8,6 +8,8 @@ Cargo.lock.bak
 # seL4 / Microkit build outputs (regenerated)
 kernel/build/
 kernel/build-*/
+system/microkit/build/
+system/microkit/build-*/
 *.img
 *.elf
 report.txt
@@ -33,3 +35,5 @@ venv/
 # Local experiment scratch
 my-results.txt
 /tmp-*
+cartpole_trajectory.csv
+

@@ -10,4 +10,5 @@ name = "sil-generalize"
 path = "src/main.rs"
 
 [dependencies]
-safety-model = { path = "../../components/safety-model" }
+safety-model.workspace = true
+sim-core.workspace = true

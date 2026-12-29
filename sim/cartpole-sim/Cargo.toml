@@ -1,0 +1,15 @@
+[package]
+name = "cartpole-sim"
+version = "0.1.0"
+edition = "2021"
+description = "no_std cartpole and MuJoCo-twin physics implementing hal::RobotBody"
+license = "MIT"
+
+[lib]
+name = "cartpole_sim"
+path = "src/lib.rs"
+
+[dependencies]
+governor-abi.workspace = true
+hal.workspace = true
+libm.workspace = true

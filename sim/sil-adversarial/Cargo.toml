@@ -10,5 +10,6 @@ name = "sil-adversarial"
 path = "src/main.rs"
 
 [dependencies]
-libm = "0.2"
-reactive-evasion = { path = "../../components/reactive-evasion" }
+libm.workspace = true
+reactive-evasion.workspace = true
+sim-core.workspace = true

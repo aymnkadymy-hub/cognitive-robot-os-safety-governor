@@ -1,6 +1,6 @@
 //! Closed loop on **real sensor data** — the system's first contact with the real world.
 //!
-//! Reads laptop-camera features (from `drivers/camera_sensor.py` via stdin), completing the
+//! Reads laptop-camera features (from `tools/host-sim/camera_sensor.py` via stdin), completing the
 //! full pipeline:
 //! ```
 //! world → camera → driver → perception → world-memory + FSM(decision) → guard(safety) → action
@@ -11,7 +11,7 @@
 use std::io::BufRead;
 
 use behavior_fsm::{BehaviorFsm, Intent, Percept, State};
-use brain_os_abi::govern;
+use governor_abi::govern;
 use world_memory::WorldMemory;
 
 const DIM: usize = 8;

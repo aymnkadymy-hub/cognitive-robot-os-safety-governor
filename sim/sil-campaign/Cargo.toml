@@ -6,7 +6,8 @@ description = "Evaluation campaign: Risk-Map baseline, hyperparameter sensitivit
 license = "MIT"
 
 [dependencies]
-clearance-guard = { path = "../../components/clearance-guard" }
-safety-memory = { path = "../../components/safety-memory" }
-ood-detector = { path = "../../components/ood-detector" }
-libm = "0.2"
+clearance-guard.workspace = true
+safety-memory.workspace = true
+ood-detector.workspace = true
+sim-core.workspace = true
+libm.workspace = true

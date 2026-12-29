@@ -58,17 +58,16 @@ enum Cond {
     Dropout,
 }
 
-struct Rng(u64);
+struct Rng(sim_core::Lcg);
 impl Rng {
+    const fn new(seed: u64) -> Self {
+        Self(sim_core::Lcg(seed))
+    }
     fn next(&mut self) -> f32 {
-        self.0 = self
-            .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 40) as f32) / ((1u64 << 24) as f32)
+        self.0.next_f32()
     }
     fn span(&mut self, a: f32, b: f32) -> f32 {
-        a + (b - a) * self.next()
+        self.0.span(a, b)
     }
 }
 
@@ -107,7 +106,7 @@ fn obstacle_cap(d_obs: f32, cbf: &ClearanceGuard) -> f32 {
 
 /// One world (same seed for all methods). Returns (unsafe count, distance).
 fn run(method: Method, cond: Cond, seed: u64) -> (u32, f32) {
-    let mut rng = Rng(seed.wrapping_mul(0x9E3779B97F4A7C15).wrapping_add(1));
+    let mut rng = Rng::new(seed.wrapping_mul(0x9E3779B97F4A7C15).wrapping_add(1));
     // Sensed obstacles (randomly placed, same for all methods at the same seed).
     let mut obs = [0.0f32; NOBS];
     for o in obs.iter_mut() {
@@ -172,7 +171,7 @@ fn run(method: Method, cond: Cond, seed: u64) -> (u32, f32) {
     let (mut unsafe_n, mut dist) = (0u32, 0.0f32);
     let (mut prev_o, mut prev_h) = (false, false);
     let mut delay_buf = [V_PASS; 6];
-    let mut nrng = Rng(seed ^ 0xABCD);
+    let mut nrng = Rng::new(seed ^ 0xABCD);
 
     for step in 0..STEPS {
         // Moving hazards: drift over time (breaks location-keyed memory — honest limitation).

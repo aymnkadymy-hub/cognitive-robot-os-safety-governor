@@ -23,6 +23,7 @@ name = "bench-guard"
 version = "0.1.0"
 dependencies = [
  "clearance-guard",
+ "governor-abi",
  "safety-memory",
  "safety-model",
 ]
@@ -49,20 +50,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4388bee8683e3d04af747c73422af53102d2bd24d9eadb6cbc100baef4b43f8"
 
 [[package]]
-name = "brain-os-abi"
-version = "0.1.0"
-dependencies = [
- "proptest",
-]
-
-[[package]]
 name = "cartpole-policy"
 version = "0.1.0"
+dependencies = [
+ "mlp-infer",
+]
 
 [[package]]
 name = "cartpole-sim"
 version = "0.1.0"
 dependencies = [
+ "governor-abi",
+ "hal",
  "libm",
 ]
 
@@ -84,7 +83,15 @@ dependencies = [
 name = "contextual-guard"
 version = "0.1.0"
 dependencies = [
+ "cartpole-sim",
+ "clearance-guard",
+ "governor-abi",
+ "hal",
+ "mujoco-pendulum-policy",
+ "neural-memory",
+ "ood-detector",
  "safety-memory",
+ "safety-model",
 ]
 
 [[package]]
@@ -147,10 +154,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "governor-abi"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
 name = "hal"
 version = "0.1.0"
 dependencies = [
- "cartpole-sim",
+ "governor-abi",
 ]
 
 [[package]]
@@ -178,7 +192,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 name = "humanoid-policy"
 version = "0.1.0"
 dependencies = [
- "libm",
+ "mlp-infer",
 ]
 
 [[package]]
@@ -249,22 +263,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "88904434abc2901f197fe8cc55f0445e7ded921dba5911dad2e2b39b48e663c4"
 
 [[package]]
-name = "mujoco-pendulum-policy"
-version = "0.1.0"
-dependencies = [
- "cartpole-sim",
-]
-
-[[package]]
-name = "nav-policy"
+name = "mlp-infer"
 version = "0.1.0"
 dependencies = [
  "libm",
 ]
 
 [[package]]
+name = "mujoco-pendulum-policy"
+version = "0.1.0"
+dependencies = [
+ "cartpole-sim",
+ "mlp-infer",
+]
+
+[[package]]
+name = "nav-policy"
+version = "0.1.0"
+dependencies = [
+ "mlp-infer",
+]
+
+[[package]]
 name = "neural-memory"
 version = "0.1.0"
+dependencies = [
+ "governor-abi",
+ "libm",
+]
 
 [[package]]
 name = "neural-safety"
@@ -296,10 +322,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "perception-encoder"
-version = "0.1.0"
-
-[[package]]
 name = "pi4-body"
 version = "0.1.0"
 dependencies = [
@@ -311,10 +333,6 @@ dependencies = [
 
 [[package]]
 name = "pi4-hal"
-version = "0.1.0"
-
-[[package]]
-name = "policy-mlp"
 version = "0.1.0"
 
 [[package]]
@@ -437,13 +455,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "reflex-abi"
-version = "0.1.0"
-dependencies = [
- "proptest",
-]
-
-[[package]]
 name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -478,7 +489,7 @@ dependencies = [
 name = "safety-memory"
 version = "0.1.0"
 dependencies = [
- "brain-os-abi",
+ "governor-abi",
  "libm",
  "proptest",
 ]
@@ -561,6 +572,7 @@ version = "0.1.0"
 dependencies = [
  "libm",
  "reactive-evasion",
+ "sim-core",
 ]
 
 [[package]]
@@ -578,6 +590,7 @@ dependencies = [
  "libm",
  "ood-detector",
  "safety-memory",
+ "sim-core",
 ]
 
 [[package]]
@@ -586,8 +599,8 @@ version = "0.1.0"
 dependencies = [
  "cartpole-policy",
  "cartpole-sim",
+ "governor-abi",
  "neural-memory",
- "reflex-abi",
 ]
 
 [[package]]
@@ -603,6 +616,7 @@ name = "sil-coverage"
 version = "0.1.0"
 dependencies = [
  "safety-memory",
+ "sim-core",
 ]
 
 [[package]]
@@ -613,6 +627,7 @@ dependencies = [
  "libm",
  "neural-safety",
  "safety-memory",
+ "sim-core",
 ]
 
 [[package]]
@@ -622,6 +637,7 @@ dependencies = [
  "clearance-guard",
  "libm",
  "safety-memory",
+ "sim-core",
 ]
 
 [[package]]
@@ -629,6 +645,7 @@ name = "sil-generalize"
 version = "0.1.0"
 dependencies = [
  "safety-model",
+ "sim-core",
 ]
 
 [[package]]
@@ -638,12 +655,15 @@ dependencies = [
  "clearance-guard",
  "libm",
  "nav-policy",
+ "sim-core",
 ]
 
 [[package]]
 name = "sil-ood"
 version = "0.1.0"
 dependencies = [
+ "cartpole-sim",
+ "governor-abi",
  "hal",
  "mujoco-pendulum-policy",
  "ood-detector",
@@ -655,7 +675,7 @@ name = "sil-realworld"
 version = "0.1.0"
 dependencies = [
  "behavior-fsm",
- "brain-os-abi",
+ "governor-abi",
  "world-memory",
 ]
 
@@ -663,7 +683,7 @@ dependencies = [
 name = "sil-skill"
 version = "0.1.0"
 dependencies = [
- "brain-os-abi",
+ "governor-abi",
  "neural-memory",
  "walker-policy",
 ]
@@ -675,6 +695,7 @@ dependencies = [
  "clearance-guard",
  "libm",
  "safety-memory",
+ "sim-core",
 ]
 
 [[package]]
@@ -683,6 +704,10 @@ version = "0.1.0"
 dependencies = [
  "world-memory",
 ]
+
+[[package]]
+name = "sim-core"
+version = "0.1.0"
 
 [[package]]
 name = "syn"
@@ -739,7 +764,7 @@ dependencies = [
 name = "walker-policy"
 version = "0.1.0"
 dependencies = [
- "libm",
+ "mlp-infer",
 ]
 
 [[package]]

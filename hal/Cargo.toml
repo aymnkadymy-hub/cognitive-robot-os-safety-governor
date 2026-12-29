@@ -1,0 +1,13 @@
+[package]
+name = "hal"
+version = "0.1.0"
+edition = "2021"
+description = "Pure no_std robot-body hardware abstraction (zero simulation dependencies)"
+license = "MIT"
+
+[lib]
+name = "hal"
+path = "src/lib.rs"
+
+[dependencies]
+governor-abi.workspace = true

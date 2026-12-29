@@ -48,23 +48,16 @@ const DANGER: f32 = 5.0;
 const REP_GAIN: f32 = 1.6;
 const OMEGA_MAX: f32 = 4.0; // unicycle max turn rate (rad/s)
 
-struct Rng(u64);
+struct Rng(sim_core::Lcg);
 impl Rng {
     fn new(s: u64) -> Self {
-        Rng(s.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(1))
+        Rng(sim_core::Lcg::seeded_golden(s))
     }
     fn raw(&mut self) -> u64 {
-        self.0 = self
-            .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        self.0
-    }
-    fn unit(&mut self) -> f32 {
-        ((self.raw() >> 40) as f32) / ((1u64 << 24) as f32)
+        self.0.next_u64()
     }
     fn span(&mut self, a: f32, b: f32) -> f32 {
-        a + (b - a) * self.unit()
+        self.0.span(a, b)
     }
     fn dir(&mut self) -> [f32; 2] {
         let a = self.span(0.0, 6.283_185_5);

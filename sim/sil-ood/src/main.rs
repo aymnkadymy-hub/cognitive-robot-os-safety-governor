@@ -12,7 +12,8 @@
 //! Also prints the fitted constants (μ, diagonal Σ⁻¹, threshold) for uploading to
 //! `sel4-guard-pd` (hardware integration, future work).
 
-use hal::{MujocoTwinBody, RobotBody};
+use cartpole_sim::MujocoTwinBody;
+use hal::RobotBody;
 use mujoco_pendulum_policy::command;
 use ood_detector::MahalanobisOod;
 use safety_model::SafetyModel;
@@ -25,13 +26,9 @@ const TARGET_X: f32 = 0.0;
 const CHI2_99_DF3: f32 = 11.345; // χ² threshold at 99%, 3 degrees of freedom
 const STEPS: usize = 2000;
 
-/// **Same** danger features computed by the guard on seL4 (sel4-guard-pd).
+/// **Same** danger features computed by the guard on seL4 (`governor_abi::BalanceState`).
 fn danger_features(s: &[f32; 4]) -> [f32; 3] {
-    [
-        (s[1].abs() / 0.2).min(1.0), // proximity to fall (tilt)
-        (s[3].abs() / 3.0).min(1.0), // angular velocity
-        (s[0].abs() / 4.0).min(1.0), // proximity to edge (position)
-    ]
+    governor_abi::BalanceState::from_mujoco(s[0], s[1], s[2], s[3]).danger_features()
 }
 
 fn main() {
