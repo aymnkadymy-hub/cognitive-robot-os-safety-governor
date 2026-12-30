@@ -151,9 +151,9 @@ impl<const CAP: usize, const DIM: usize> NeuralMemory<CAP, DIM> {
 
         let mut best_sim = f32::NEG_INFINITY;
         let mut best = 0usize;
-        for i in 0..n {
+        for (i, embedding) in self.embeddings[..n].iter().enumerate() {
             // Vectors are pre-normalized → cosine = dot product directly.
-            let s = dot(&q, &self.embeddings[i]);
+            let s = dot(&q, embedding);
             if s > best_sim {
                 best_sim = s;
                 best = i;
@@ -233,10 +233,11 @@ const LANES: usize = 8;
 #[inline]
 fn dot<const DIM: usize>(a: &[f32; DIM], b: &[f32; DIM]) -> f32 {
     let mut acc = [0.0f32; LANES];
-    let mut ca = a.chunks_exact(LANES);
-    let mut cb = b.chunks_exact(LANES);
+    let full = DIM - DIM % LANES;
+    let (a_full, a_tail) = a.split_at(full);
+    let (b_full, b_tail) = b.split_at(full);
 
-    for (xa, xb) in ca.by_ref().zip(cb.by_ref()) {
+    for (xa, xb) in a_full.chunks(LANES).zip(b_full.chunks(LANES)) {
         for l in 0..LANES {
             acc[l] += xa[l] * xb[l];
         }
@@ -244,7 +245,7 @@ fn dot<const DIM: usize>(a: &[f32; DIM], b: &[f32; DIM]) -> f32 {
 
     let mut sum: f32 = acc.iter().sum();
     // Remainder (if DIM is not a multiple of LANES).
-    for (x, y) in ca.remainder().iter().zip(cb.remainder().iter()) {
+    for (x, y) in a_tail.iter().zip(b_tail.iter()) {
         sum += x * y;
     }
     sum
@@ -436,5 +437,49 @@ mod tests {
         q[123] = 1.0;
         let m = mem.search(&q).unwrap();
         assert!(m.similarity > 0.99, "sim={}", m.similarity);
+    }
+}
+
+#[cfg(test)]
+mod lint_parity {
+    use super::{dot, LANES};
+
+    fn legacy_dot<const D: usize>(a: &[f32; D], b: &[f32; D]) -> f32 {
+        let mut lanes = [0.0_f32; LANES];
+        for chunk in 0..D / LANES {
+            for (lane, acc) in lanes.iter_mut().enumerate() {
+                let i = chunk * LANES + lane;
+                *acc += a[i] * b[i];
+            }
+        }
+        let mut sum: f32 = lanes.iter().sum();
+        for i in (D / LANES) * LANES..D {
+            sum += a[i] * b[i];
+        }
+        sum
+    }
+
+    fn compare<const D: usize>() {
+        for seed in 0..64usize {
+            let a = core::array::from_fn::<_, D, _>(|i| {
+                ((i * 19 + seed * 13) % 101) as f32 / 17.0 - 3.0
+            });
+            let b =
+                core::array::from_fn::<_, D, _>(|i| ((i * 11 + seed * 7) % 97) as f32 / 29.0 - 1.0);
+            assert_eq!(dot(&a, &b).to_bits(), legacy_dot(&a, &b).to_bits());
+        }
+    }
+
+    #[test]
+    fn dot_preserves_lane_order_and_tail() {
+        compare::<0>();
+        compare::<1>();
+        compare::<7>();
+        compare::<8>();
+        compare::<9>();
+        compare::<16>();
+        compare::<17>();
+        compare::<37>();
+        compare::<128>();
     }
 }
