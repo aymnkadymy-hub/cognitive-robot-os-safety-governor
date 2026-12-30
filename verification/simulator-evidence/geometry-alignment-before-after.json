@@ -1,0 +1,62 @@
+[
+  {
+    "max_position_delta_m": 0.0,
+    "max_rotation_matrix_element_delta": 0.0,
+    "scene": "free_fall",
+    "stage": "stage-02-recorded-scenes"
+  },
+  {
+    "max_position_delta_m": 0.00013678357070645575,
+    "max_rotation_matrix_element_delta": 4.582523087023799e-18,
+    "scene": "passive_ground_contact",
+    "stage": "stage-02-recorded-scenes"
+  },
+  {
+    "max_position_delta_m": 5.355134848365403e-08,
+    "max_rotation_matrix_element_delta": 4.2841078786923226e-07,
+    "scene": "passive_hinge",
+    "stage": "stage-02-recorded-scenes"
+  },
+  {
+    "max_position_delta_m": 7.791384980943006e-08,
+    "max_rotation_matrix_element_delta": 1.7676944438771436e-06,
+    "scene": "passive_two_link",
+    "stage": "stage-02-recorded-scenes"
+  },
+  {
+    "max_position_delta_m": 3.0248526877718618e-09,
+    "max_rotation_matrix_element_delta": 0.0,
+    "scene": "spring_slider",
+    "stage": "stage-02-recorded-scenes"
+  },
+  {
+    "max_position_delta_m": 0.0,
+    "max_rotation_matrix_element_delta": 0.0,
+    "scene": "free_fall",
+    "stage": "stage-03-aligned-geometry"
+  },
+  {
+    "max_position_delta_m": 0.0,
+    "max_rotation_matrix_element_delta": 0.0,
+    "scene": "passive_ground_contact",
+    "stage": "stage-03-aligned-geometry"
+  },
+  {
+    "max_position_delta_m": 0.0,
+    "max_rotation_matrix_element_delta": 0.0,
+    "scene": "passive_hinge",
+    "stage": "stage-03-aligned-geometry"
+  },
+  {
+    "max_position_delta_m": 0.0,
+    "max_rotation_matrix_element_delta": 0.0,
+    "scene": "passive_two_link",
+    "stage": "stage-03-aligned-geometry"
+  },
+  {
+    "max_position_delta_m": 0.0,
+    "max_rotation_matrix_element_delta": 0.0,
+    "scene": "spring_slider",
+    "stage": "stage-03-aligned-geometry"
+  }
+]

@@ -1,0 +1,135 @@
+{
+  "architecture": "x86_64",
+  "mujoco_version": "4.2.0",
+  "numpy_version": "2.3.5",
+  "python": "3.12.16",
+  "records": [
+    {
+      "analytic_abs_error_m": 2.4868995751603507e-14,
+      "dt_s": 0.004,
+      "max_abs_final_coordinate_delta_vs_finest": 2.1316282072803006e-14,
+      "repeat_equal": true,
+      "samples": 50,
+      "scene": "free_fall",
+      "trace_sha256": "739b243e7f892c0c857c94f6ca508debcbe0d18431fcea17970da4e9486c757a"
+    },
+    {
+      "analytic_abs_error_m": 0.0,
+      "dt_s": 0.002,
+      "max_abs_final_coordinate_delta_vs_finest": 3.552713678800501e-15,
+      "repeat_equal": true,
+      "samples": 100,
+      "scene": "free_fall",
+      "trace_sha256": "c5c96627463e84ddc2f24783f9ff0d3be03e41ccaff40de47645977df62c3307"
+    },
+    {
+      "analytic_abs_error_m": 3.552713678800501e-15,
+      "dt_s": 0.001,
+      "max_abs_final_coordinate_delta_vs_finest": 0.0,
+      "repeat_equal": true,
+      "samples": 200,
+      "scene": "free_fall",
+      "trace_sha256": "90ffc0a16456229f5cf45d48eb578a24cda9ac60b7433558ff68e090fcf11f9c"
+    },
+    {
+      "analytic_abs_error_m": 1.946165451016668e-12,
+      "dt_s": 0.004,
+      "max_abs_final_coordinate_delta_vs_finest": 1.938615934449217e-12,
+      "repeat_equal": true,
+      "samples": 100,
+      "scene": "spring_slider",
+      "trace_sha256": "a0f74baa490552b2bd2719d19909b0d3c5d26d0162fae0f7da4c2fab839dd9ed"
+    },
+    {
+      "analytic_abs_error_m": 1.2198575483068907e-13,
+      "dt_s": 0.002,
+      "max_abs_final_coordinate_delta_vs_finest": 1.14436238263238e-13,
+      "repeat_equal": true,
+      "samples": 200,
+      "scene": "spring_slider",
+      "trace_sha256": "57a514543d81ffb4d988d51e04795890b82924a9f45b2466b5c4494891a579e1"
+    },
+    {
+      "analytic_abs_error_m": 7.549516567451064e-15,
+      "dt_s": 0.001,
+      "max_abs_final_coordinate_delta_vs_finest": 0.0,
+      "repeat_equal": true,
+      "samples": 400,
+      "scene": "spring_slider",
+      "trace_sha256": "a0ed01371e2e425df630c0f18df8864e55626392394a50d885e9542745decdb1"
+    },
+    {
+      "dt_s": 0.004,
+      "max_abs_final_coordinate_delta_vs_finest": 8.014721109006473e-10,
+      "repeat_equal": true,
+      "samples": 100,
+      "scene": "passive_hinge",
+      "trace_sha256": "dbaf58ab33de3a36f1762c3b733adef6cbbd9f1de1aebd6c07e7193ccd2ee22c"
+    },
+    {
+      "dt_s": 0.002,
+      "max_abs_final_coordinate_delta_vs_finest": 4.461284119905429e-11,
+      "repeat_equal": true,
+      "samples": 200,
+      "scene": "passive_hinge",
+      "trace_sha256": "ac259703a507f3e53ae5a5f96d16d39b5ee6f3b5c566d9343d09cbaeff1ed04e"
+    },
+    {
+      "dt_s": 0.001,
+      "max_abs_final_coordinate_delta_vs_finest": 0.0,
+      "repeat_equal": true,
+      "samples": 400,
+      "scene": "passive_hinge",
+      "trace_sha256": "13f396934a13ca4760a1dcb97345bb683c1d2a2b06941c925103e8ddbbf56749"
+    },
+    {
+      "dt_s": 0.004,
+      "max_abs_final_coordinate_delta_vs_finest": 4.737017368638963e-08,
+      "repeat_equal": true,
+      "samples": 100,
+      "scene": "passive_two_link",
+      "trace_sha256": "0e972190d85bd4ceaf5f82d34009df02ee38429209c4b619da40ed2cc3cee61c"
+    },
+    {
+      "dt_s": 0.002,
+      "max_abs_final_coordinate_delta_vs_finest": 2.7758243759112844e-09,
+      "repeat_equal": true,
+      "samples": 200,
+      "scene": "passive_two_link",
+      "trace_sha256": "77f45c71cb96d95de5ca3e775ebcf1315544ca6350e49f8399e5d683af5d9f7b"
+    },
+    {
+      "dt_s": 0.001,
+      "max_abs_final_coordinate_delta_vs_finest": 0.0,
+      "repeat_equal": true,
+      "samples": 400,
+      "scene": "passive_two_link",
+      "trace_sha256": "7cf1708aac2b06ca594f159396da8360346fc8d07b58839df70b0aa618f306bc"
+    },
+    {
+      "dt_s": 0.004,
+      "max_abs_final_coordinate_delta_vs_finest": 2.413530335101943e-07,
+      "repeat_equal": true,
+      "samples": 100,
+      "scene": "passive_ground_contact",
+      "trace_sha256": "135becf4651e2e509b8955e5a18f63d2fb14e1311196449406696660275a5a96"
+    },
+    {
+      "dt_s": 0.002,
+      "max_abs_final_coordinate_delta_vs_finest": 2.3720716901820538e-07,
+      "repeat_equal": true,
+      "samples": 200,
+      "scene": "passive_ground_contact",
+      "trace_sha256": "7127a05cd78dafb3a15388069dad28603b936da6f866ca3727f0c6127d8dc2f4"
+    },
+    {
+      "dt_s": 0.001,
+      "max_abs_final_coordinate_delta_vs_finest": 0.0,
+      "repeat_equal": true,
+      "samples": 400,
+      "scene": "passive_ground_contact",
+      "trace_sha256": "891f15cde947fce9b2367bf789c7b960fea4811075ffc99314b27562834fff74"
+    }
+  ],
+  "scope": "synthetic passive simulator observations, not CROS or a clinical system"
+}
