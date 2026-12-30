@@ -29,9 +29,9 @@ to independently completed proofs. See the mathematical assumptions and proof sk
 | Brain-stall → stop / watchdog | (sim `sil-experiments §8`; seL4 `sel4-guard-pd`) | `brain-os-abi::proof_govern_stops_on_stall`, `reflex-abi::proof_heartbeat_stalled_correct` |
 | IMU filter stays finite | (imu-filter property tests) | `imu-filter::proof_update_stays_finite` |
 
-## Test inventory (per verified crate)
+## Test inventory (listed crates)
 
-| Crate | `#[test]` | proptest blocks | Kani proofs |
+| Crate | `#[test]` | proptest blocks | Kani harnesses |
 |---|---|---|---|
 | `safety-memory` | 14 | 3 | 2 |
 | `clearance-guard` | 13 | 7 | 1 |
@@ -51,7 +51,7 @@ to independently completed proofs. See the mathematical assumptions and proof sk
 (cd components/safety-model    && cargo test --release)   # →  7 passed
 # …and ood-detector, imu-filter, reactive-evasion, reflex-abi, brain-os-abi
 
-# Kani proofs (optional; requires `cargo install --locked kani-verifier && cargo kani setup`):
+# Run optional Kani harnesses (requires `cargo install --locked kani-verifier && cargo kani setup`):
 (cd components/safety-memory   && cargo kani)
 (cd components/clearance-guard && cargo kani)
 (cd components/ood-detector    && cargo kani)
