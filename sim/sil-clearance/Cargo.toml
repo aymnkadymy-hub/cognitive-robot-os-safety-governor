@@ -10,5 +10,5 @@ name = "sil-clearance"
 path = "src/main.rs"
 
 [dependencies]
-clearance-guard = { path = "../../components/clearance-guard" }
-libm = "0.2"
+clearance-guard = { workspace = true }
+libm = { workspace = true }

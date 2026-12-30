@@ -26,7 +26,7 @@ some matching content predates the proposal.
 | Idea category | Current disposition and evidence |
 | --- | --- |
 | Evidence comparison tooling | Adopted on main through #11. A standalone text-only utility from the selective candidates, with synthetic fixtures, 14 unit tests and a dedicated CI job; it does not establish reproduction or physical validity. See [reference comparator](../tools/reference-output-compare/README.md). |
-| Workspace dependency organization | Evaluated in candidates, not merged as a package. The two candidates start from different workspace and lockfile baselines; an equivalent formatting or metadata change cannot justify importing the other baseline. |
+| Workspace dependency organization | Selective extraction of 60 existing dependency declarations into 11 workspace-level declarations, without a new workspace member, lockfile or feature change. Static normalization and manifest-only Cargo metadata checks are described below. No wholesale workspace redesign. |
 | Shared generic arithmetic | Candidate implementation and documented sampled comparisons exist; implementation-wide equivalence and integration are not established on main. Held separately. |
 | Compact artifact packaging | Data-level comparison and a slower standalone compile are reported in candidate notes. No adoption; broader benchmark evidence and compatibility remain unresolved. |
 | Documentation and evidence provenance | Selective credit and evidence boundaries recorded here and in #11; main's newer verification and simulator notes must not be overwritten by old candidate documentation. |
@@ -50,6 +50,24 @@ integration of the original architectural proposal or proof that a physical syst
 The 12 additional paths in #5 include v2 documentation, branch-specific experiment and
 manifest changes, and separate regression records. The reports are v2-only and are not
 main-branch evidence.
+
+## Independent dependency declaration check
+
+The selective dependency extraction was motivated by [#3](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/pull/3)
+and its implementation in the review drafts. It centralizes 60 existing declarations in 35
+member manifests using 11 root entries. The original relative paths and version requirements
+resolve to the same declarations; no existing feature setting, package name, workspace member,
+release profile or Cargo.lock byte is changed. The new dependency and feature proposals in
+the drafts remain outside this extraction.
+
+An independent TOML comparison checked the dependency keys, sections, resolved declaration
+paths and version requirements against the exact main baseline. A separate manifest-only
+fixture preserved all 42 member manifests and the original lockfile, with inert source
+placeholders. Cargo 1.101.0 `metadata --no-deps --offline --locked` returned identical normalized
+metadata for both fixture trees. The lockfile SHA-256 remained
+`b28f0093dd624ed381cfd913df87334d251228bc6177d7c9b7af6be04b836463`.
+This is manifest-level evidence, not execution or a source-level proof. The regular host
+CI checks the actual repository separately.
 
 ## Where to review the original evidence
 

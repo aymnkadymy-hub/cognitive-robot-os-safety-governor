@@ -12,6 +12,6 @@ path = "src/main.rs"
 [dependencies]
 # Same crates that run on seL4 (SIL principle: one codebase for host and target).
 reflex-abi = { path = "../../components/reflex-abi" }
-neural-memory = { path = "../../components/memory" }
+neural-memory = { workspace = true }
 cartpole-policy = { path = "../../components/cartpole-policy" }
-cartpole-sim = { path = "../../components/cartpole-sim" }
+cartpole-sim = { workspace = true }

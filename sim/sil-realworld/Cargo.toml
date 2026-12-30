@@ -11,5 +11,5 @@ path = "src/main.rs"
 
 [dependencies]
 behavior-fsm = { path = "../../components/behavior-fsm" }
-world-memory = { path = "../../components/world-memory" }
-brain-os-abi = { path = "../../components/brain-os-abi" }
+world-memory = { workspace = true }
+brain-os-abi = { workspace = true }

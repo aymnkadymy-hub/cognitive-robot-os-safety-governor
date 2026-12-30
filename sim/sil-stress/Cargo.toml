@@ -10,6 +10,6 @@ name = "sil-stress"
 path = "src/main.rs"
 
 [dependencies]
-safety-memory = { path = "../../components/safety-memory" }
-clearance-guard = { path = "../../components/clearance-guard" }
-libm = "0.2"
+safety-memory = { workspace = true }
+clearance-guard = { workspace = true }
+libm = { workspace = true }

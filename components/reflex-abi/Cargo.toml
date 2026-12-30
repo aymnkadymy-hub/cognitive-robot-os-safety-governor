@@ -10,7 +10,7 @@ name = "reflex_abi"
 path = "src/lib.rs"
 
 [dev-dependencies]
-proptest = "1"
+proptest = { workspace = true }
 
 # `cfg(kani)` is enabled only under `cargo kani` (formal proofs); declared here so static analysis accepts it.
 [lints.rust]

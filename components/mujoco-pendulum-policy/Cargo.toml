@@ -10,4 +10,4 @@ name = "mujoco_pendulum_policy"
 path = "src/lib.rs"
 
 [dev-dependencies]
-cartpole-sim = { path = "../cartpole-sim" }
+cartpole-sim = { workspace = true }

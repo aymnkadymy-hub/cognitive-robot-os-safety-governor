@@ -6,4 +6,4 @@ description = "Matched-compute learned-safety baselines (Neural CBF / Shielded R
 license = "MIT"
 
 [dependencies]
-libm = "0.2"
+libm = { workspace = true }
