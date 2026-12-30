@@ -21,10 +21,7 @@ const DANGER: f32 = 1.3; // closer than this = real danger
 struct Lcg(u64);
 impl Lcg {
     fn f(&mut self) -> f32 {
-        self.0 = self
-            .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+        self.0 = lcg_step::advance(self.0);
         ((self.0 >> 33) as f32) / (1u64 << 31) as f32
     }
     fn obstacles(&mut self, n: usize) -> Vec<(f32, f32)> {
@@ -131,3 +128,6 @@ fn main() {
         "[gen] PASS: generalization via relative features + a learned model, not a lookup table."
     );
 }
+
+#[path = "../../common/lcg_step.rs"]
+mod lcg_step;
