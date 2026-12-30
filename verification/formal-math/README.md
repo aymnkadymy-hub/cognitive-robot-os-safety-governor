@@ -13,6 +13,7 @@ python3 verification/formal-math/prove_le32.py
 python3 verification/formal-math/prove_chunk_partition.py
 python3 verification/formal-math/prove_encoding_injective.py
 python3 verification/formal-math/prove_evidence_logic.py
+python3 verification/formal-math/prove_collection_affine.py
 ```
 
 - [LE32 encoding and reconstruction](LE32.md): three abstract obligations, two SAT controls.
@@ -20,7 +21,9 @@ python3 verification/formal-math/prove_evidence_logic.py
 - [Encoding injectivity](prove_encoding_injective.py): two separate integer and bit-vector models. Removing the highest byte permits a collision, as the two SAT controls demonstrate.
 - [Propositional evidence labels](prove_evidence_logic.py): two consistency implications, two SAT examples and an independent exhaustive truth table over 256 Boolean assignments. This is an executable definition check, not a proof that evidence is authentic or that a runtime system enforces the labels.
 
-The last two scripts were run on Z3 4.13.3.0 in isolated cloud storage; normal and optimized output matched. A genuinely completed Codex CLI text review suggested the injectivity property. Astra independently reviewed the mathematical reasoning. Neither review is an implementation proof.
+- [Bounded abstract collection and fixed modular projection](prove_collection_affine.py): five abstract obligations and six SAT controls, extracted from the selective candidate evidence and extended with two explicit failure-sensitivity controls. See the [receipt index](RECEIPTS.md).
+
+The encoding-injectivity and evidence-label scripts were run on Z3 4.13.3.0 in isolated cloud storage; normal and optimized output matched. A genuinely completed Codex CLI text review suggested the injectivity property. Astra independently reviewed the mathematical reasoning. Neither review is an implementation proof.
 
 ## Choosing methods
 

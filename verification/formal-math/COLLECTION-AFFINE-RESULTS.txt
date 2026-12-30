@@ -1,0 +1,13 @@
+Z3 version 4.13.3.0
+capacity 'unsat'
+prefix 'unsat'
+full_noop 'unsat'
+append_value 'unsat'
+missing_full_guard_negative 'sat\n((C 0)\n (n 0)\n (i 0))'
+reachable_room_precondition 'sat\n((C 1)\n (n 0)\n (i 0))'
+reachable_full_precondition 'sat\n((C 0)\n (n 0)\n (i 0))'
+prefix_corruption_negative 'sat\n((C 2)\n (n 1)\n (i 0))'
+missing_append_store_negative 'sat\n((C 1)\n (n 0)\n (i 0))'
+LCG_u64_step_equivalence 'unsat'
+LCG_off_by_one_negative 'sat\n((s #x0000000000000000)\n (step64 #x14057b7ef767814f)\n (reduced #x14057b7ef767814f))'
+Five abstract obligations and six SAT controls matched.

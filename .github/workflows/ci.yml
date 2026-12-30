@@ -78,6 +78,7 @@ jobs:
           python3 -B -O verification/formal-math/prove_chunk_partition.py
           python3 -B -O verification/formal-math/prove_encoding_injective.py
           python3 -B -O verification/formal-math/prove_evidence_logic.py
+          python3 -B -O verification/formal-math/prove_collection_affine.py
 
   passive-simulator:
     name: Passive synthetic simulator evidence
