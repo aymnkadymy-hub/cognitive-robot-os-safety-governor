@@ -1,0 +1,12 @@
+Z3 version 4.13.3.0
+Reviewed Rust SHA256 70a3ba8e3f510d68f4e64c6d0309065b3be09652104825b53af45945e4157fe2
+capacity 'unsat'
+prefix 'unsat'
+full_noop 'unsat'
+append_value 'unsat'
+missing_full_guard_negative 'sat\n((C 0)\n (n 0)\n (i 0))'
+reachable_room_precondition 'sat\n((C 1)\n (n 0)\n (i 0))'
+reachable_full_precondition 'sat\n((C 0)\n (n 0)\n (i 0))'
+LCG_u64_step_equivalence 'unsat'
+LCG_off_by_one_negative 'sat\n((s #x0000000000000000)\n (step64 #x14057b7ef767814f)\n (reduced #x14057b7ef767814f))'
+ALL EXPECTED RESULTS MATCH
