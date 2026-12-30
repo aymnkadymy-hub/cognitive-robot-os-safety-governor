@@ -1,9 +1,12 @@
 # Repository Map — concepts → paths
 
-This repository keeps the **buildable Cargo crate tree** so that everything compiles and the
-results reproduce exactly. A reorganization into top-level `governor/`, `memory/`, … directories
-would break Cargo's relative path-dependencies between crates. Instead, this document provides the
-conceptual grouping and maps each concept to the concrete source paths.
+This map describes source locations in the Cargo workspace, not proof that every target builds or
+all research results reproduce. Keep conceptual grouping separate from physical file moves, so that
+existing import paths and archived research can be reviewed independently.
+
+For the later research version, start with [the v2 reader's guide](v2/READER_GUIDE.md). The
+[original reference results](../results/reference/) and [v2 results](../results/v2/) are distinct
+experimental records; the [post-hoc analysis](../results/v2-posthoc/) is separate.
 
 All host crates are members of a single **Cargo workspace** (root [`Cargo.toml`](../Cargo.toml):
 one lockfile, one shared `target/`, the release profile defined once). See
@@ -29,10 +32,10 @@ one lockfile, one shared `target/`, the release profile defined once). See
 | [`components/world-memory/`](../components/world-memory/) | World-level memory abstraction. |
 | (`components/safety-memory/` also lives here conceptually — it *is* memory used for safety.) |
 
-### `verification/` — machine-checked guarantees
-Verification lives **inside the crates it verifies** (Rust `#[test]`, `proptest`, and
+### `verification/` — tests and proof harnesses
+Verification materials live **inside their corresponding crates** (Rust `#[test]`, `proptest`, and
 `#[cfg(kani)]` proof harnesses). See [`VERIFICATION.md`](VERIFICATION.md) for the theorem ↔ test
-ledger. Crates carrying proof harnesses: `safety-memory`, `clearance-guard`, `safety-model`,
+ledger. A harness is not evidence of a completed proof run. Crates carrying proof harnesses: `safety-memory`, `clearance-guard`, `safety-model`,
 `ood-detector`, `imu-filter`, `reactive-evasion`, `reflex-abi`, `brain-os-abi`, `sel4-guard-pd`.
 
 ### `experiments/` — software-in-the-loop campaigns

@@ -1,0 +1,20 @@
+Z3 version 4.13.3.0
+Reviewed Rust SHA256 70a3ba8e3f510d68f4e64c6d0309065b3be09652104825b53af45945e4157fe2
+capacity 'unsat'
+prefix 'unsat'
+full_noop 'unsat'
+append_value 'unsat'
+missing_full_guard_negative 'sat\n((C 0)\n (n 0)\n (i 0))'
+reachable_room_precondition 'sat\n((C 1)\n (n 0)\n (i 0))'
+reachable_full_precondition 'sat\n((C 0)\n (n 0)\n (i 0))'
+LCG_u64_step_equivalence 'unsat'
+LCG_off_by_one_negative 'sat\n((s #x0000000000000000)\n (step64 #x14057b7ef767814f)\n (reduced #x14057b7ef767814f))'
+ALL EXPECTED RESULTS MATCH
+Reviewed decoder source SHA256 77c85b8cce896db0a906cf62e34de49e25acc93f5830236d8828553ecfaed870
+header_and_length_within_u32 'unsat'
+empty_layout_reachable 'sat\n((count 0)\n (head 8)\n (stride 24)\n (length 8))'
+record_field_bounds 'unsat'
+field_within_record 'unsat'
+record_nonvacuous 'sat\n((count 512)\n (i 511)\n (off 12)\n (length 12296)\n (fieldStart 12284)\n (fieldEnd 12288))'
+missing_exact_length_guard_negative 'sat\n((count 25)\n (head 4)\n (stride 20)\n (i 24)\n (off 12)\n (length 499)\n (fieldEnd 500))'
+LAYOUT MODEL CHECKS MATCH
