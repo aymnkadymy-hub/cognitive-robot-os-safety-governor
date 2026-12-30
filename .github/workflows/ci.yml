@@ -76,3 +76,5 @@ jobs:
         run: |
           python3 -B -O verification/formal-math/prove_le32.py
           python3 -B -O verification/formal-math/prove_chunk_partition.py
+          python3 -B -O verification/formal-math/prove_encoding_injective.py
+          python3 -B -O verification/formal-math/prove_evidence_logic.py

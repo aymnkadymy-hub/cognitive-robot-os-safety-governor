@@ -13,9 +13,9 @@ robot operating system.
 [**Repository map**](docs/REPOSITORY_MAP.md) ·
 [**Results and limitations**](#evidence-and-limitations)
 
-**Status:** host simulation reference results and sampled tests are available. Formal proof
-harnesses are included; completed proof runs and physical-hardware validation are not established
-by this checkout.
+**Status:** host simulation reference results, sampled tests, and independent mathematical
+model checks are available. Completed implementation-level proof runs and physical-hardware
+validation are not established by this checkout.
 
 ## Evidence and limitations
 
@@ -38,7 +38,10 @@ These results describe the simulated experimental metric, not a general safety g
 **Verification status:** property tests exercise sampled inputs; they are not formal proofs.
 The repository includes Kani bounded model-checking harnesses and mathematical proof sketches
 ([assumptions and guarantees](docs/FORMAL_GUARANTEES.md), [ledger](docs/VERIFICATION.md)).
-The current workflow runs host tests and selected reproduction comparisons, not Kani or seL4/QEMU.
+The current workflow runs host tests, selected reproduction comparisons, and separate
+[independent mathematical model checks](verification/formal-math/README.md). It does not
+run Kani or seL4/QEMU or establish source-to-spec refinement. Read the
+[proposition ledger](verification/formal-math/PROPOSITION_LEDGER.md) for each claim's scope.
 The paper reports a seL4/QEMU demonstration; this checkout contains an optional build/boot recipe
 but does not include a corresponding reference boot trace. Physical-hardware validation and
 on-target timing are outstanding.
