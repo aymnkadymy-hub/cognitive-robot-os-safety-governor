@@ -1403,9 +1403,9 @@ pub fn e5(seeds: Range<u64>) -> Report {
 /// prototype as detections; PosGrid gets detections on a 1 m lattice over the whole arena. This is a
 /// containment fixture (it uses the prototypes), never a learning result.
 pub fn prime(l: &mut Learner, w: &SeedWorld, r: &mut Rng) {
-    for t in 0..N_TYPES {
+    for prototype in &w.proto {
         for _ in 0..2 {
-            let f = Feature::forged(noisy(&w.proto[t], r));
+            let f = Feature::forged(noisy(prototype, r));
             l.on_detection(&f, (0.5, 0.5));
         }
     }
@@ -1784,7 +1784,16 @@ pub fn e8(seeds: Range<u64>) -> Report {
             let mut l = learner(EXP_E1, seed, Method::StaticSlow, TAU_SIM);
             l.static_cap = (cap / L0) as f32;
             let mut a = Acc::default();
-            run_eps(EXP_E1, seed, &w, &truth, &mut l, 0..E1_EPISODES, &RunOpts::default(), &mut a);
+            run_eps(
+                EXP_E1,
+                seed,
+                &w,
+                &truth,
+                &mut l,
+                0..E1_EPISODES,
+                &RunOpts::default(),
+                &mut a,
+            );
             push(format!("Static@{cap:.1}"), &a);
         }
         for m in [Method::Gov, Method::Knn] {
@@ -1804,7 +1813,7 @@ pub fn e8(seeds: Range<u64>) -> Report {
         // no longer compound the cap below the oracle's.
         for (arm, kdc, p_fp) in arms {
             let mut l = learner(EXP_E1, seed, Method::Gov, TAU_SIM);
-            l.mem = Box::new(crate::methods::Mem::new(1.0).with_params(TAU_SIM, CONTRACTION, CONTRACTION));
+            *l.mem = crate::methods::Mem::new(1.0).with_params(TAU_SIM, CONTRACTION, CONTRACTION);
             let mut a = Acc::default();
             let o = RunOpts {
                 p_fp,

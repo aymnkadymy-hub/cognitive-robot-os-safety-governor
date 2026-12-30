@@ -1,0 +1,13 @@
+[package]
+name = "mlp-infer"
+version = "0.1.0"
+edition = "2021"
+description = "Shared no_std arithmetic for existing MLP evaluation"
+license = "MIT"
+
+[features]
+default = []
+tanh = ["dep:libm"]
+
+[dependencies]
+libm = { workspace = true, optional = true }

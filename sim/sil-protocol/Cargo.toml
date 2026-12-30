@@ -14,4 +14,4 @@ name = "sil-protocol"
 path = "src/main.rs"
 
 [dependencies]
-reflex-abi = { path = "../../components/reflex-abi" }
+reflex-abi = { workspace = true }
