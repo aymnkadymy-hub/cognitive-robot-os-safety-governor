@@ -58,6 +58,9 @@ dependencies = [
 [[package]]
 name = "cartpole-policy"
 version = "0.1.0"
+dependencies = [
+ "mlp-infer",
+]
 
 [[package]]
 name = "cartpole-sim"
@@ -179,6 +182,7 @@ name = "humanoid-policy"
 version = "0.1.0"
 dependencies = [
  "libm",
+ "mlp-infer",
 ]
 
 [[package]]
@@ -249,10 +253,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "88904434abc2901f197fe8cc55f0445e7ded921dba5911dad2e2b39b48e663c4"
 
 [[package]]
+name = "mlp-infer"
+version = "0.1.0"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "mujoco-pendulum-policy"
 version = "0.1.0"
 dependencies = [
  "cartpole-sim",
+ "mlp-infer",
 ]
 
 [[package]]
@@ -265,6 +277,9 @@ dependencies = [
 [[package]]
 name = "neural-memory"
 version = "0.1.0"
+dependencies = [
+ "libm",
+]
 
 [[package]]
 name = "neural-safety"
@@ -298,6 +313,9 @@ dependencies = [
 [[package]]
 name = "perception-encoder"
 version = "0.1.0"
+dependencies = [
+ "mlp-infer",
+]
 
 [[package]]
 name = "pi4-body"
@@ -316,6 +334,9 @@ version = "0.1.0"
 [[package]]
 name = "policy-mlp"
 version = "0.1.0"
+dependencies = [
+ "mlp-infer",
+]
 
 [[package]]
 name = "ppv-lite86"
@@ -740,6 +761,7 @@ name = "walker-policy"
 version = "0.1.0"
 dependencies = [
  "libm",
+ "mlp-infer",
 ]
 
 [[package]]

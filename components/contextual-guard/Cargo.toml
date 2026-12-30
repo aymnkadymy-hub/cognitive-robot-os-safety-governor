@@ -10,4 +10,4 @@ name = "contextual_guard"
 path = "src/lib.rs"
 
 [dependencies]
-safety-memory = { path = "../safety-memory" }
+safety-memory = { workspace = true }

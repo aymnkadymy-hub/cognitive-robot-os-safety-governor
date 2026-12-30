@@ -1,0 +1,4 @@
+ignored banner
+[eval] synthetic alpha=9
+=== environment fictional
+[eval] synthetic beta=8

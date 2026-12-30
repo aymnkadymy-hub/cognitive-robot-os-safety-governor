@@ -10,7 +10,7 @@ name = "imu_filter"
 path = "src/lib.rs"
 
 [dev-dependencies]
-proptest = "1"
+proptest = { workspace = true }
 
 # `cfg(kani)` is only active under `cargo kani`; declared here so the static check accepts it (-D warnings).
 [lints.rust]

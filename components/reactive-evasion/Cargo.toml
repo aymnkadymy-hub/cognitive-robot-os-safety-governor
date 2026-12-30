@@ -6,7 +6,7 @@ description = "Worst-case velocity-obstacle safe-approach bound for fast multi-d
 license = "MIT"
 
 [dependencies]
-libm = "0.2"
+libm = { workspace = true }
 
 # `cfg(kani)` is set only under `cargo kani`; declare it so the static check (-D warnings) accepts it.
 [lints.rust]
