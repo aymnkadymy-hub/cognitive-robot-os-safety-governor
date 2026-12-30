@@ -50,7 +50,7 @@ and assumptions.
 | ideal (never learned the hazard) | 0.0 | 576 |
 
 → Opt-in `confirm_safe`/`with_forgetting` recovers liveness (370 → 575 ≈ ideal 576) **while still
-safe (0 unsafe) and never exceeding the verified envelope** (Theorems 1/3 preserved). Relaxes
+safe (0 unsafe) and never exceeding the verified envelope** (reported sampled outcomes; no theorem verification established). Relaxes
 **only with evidence** — a still-present hazard keeps it tight; a new incident re-tightens
 immediately.
 
@@ -86,7 +86,7 @@ degrade. Its breaking point is far beyond the alternatives.
 |---|---|
 | **adversarial brain** (full throttle always) | obstacle-safety held by clearance barrier: **unsafe 0.0** |
 | **memory broken** | sensed obstacles still safe (CBF); hidden hazards exposed: unsafe 29.0 |
-| **brain stall** | watchdog → emergency stop (verified on seL4, `sel4-guard-pd`) |
+| **brain stall** | watchdog → emergency stop (documented for seL4; target-run evidence not established here, `sel4-guard-pd`) |
 
 → Sensed-hazard safety (clearance barrier) holds under brain/memory failure; only the **learned**
 protection degrades.

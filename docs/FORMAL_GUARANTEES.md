@@ -1,7 +1,6 @@
 # Formal Guarantees — assumptions, invariants, theorems, proof sketches, and honest limits
 
-A precise statement of what the system guarantees **and what it does not** (scope and limits,
-honestly). Matches the code in `safety-memory`, `safety-model`, `clearance-guard`, `sel4-guard-pd`.
+The conditional mathematical claims and their limits are described below. The current checkout does not establish source-to-spec refinement, a completed Kani run, a corresponding seL4/QEMU boot trace, or physical-hardware validation. Reported host tests and simulation observations are separate evidence, not universal proofs.
 
 > **Precise framing (terminology):** the core invariant is `Λ ≤ L0` (*verification-preserving*).
 > The system has two modes: *tighten-only (default)* or *bounded, evidence-based relaxation
@@ -10,7 +9,7 @@ honestly). Matches the code in `safety-memory`, `safety-model`, `clearance-guard
 
 ## 0. Model
 - State `x ∈ ℝⁿ`; a proposed command `a_p ∈ ℝᵐ` from an **untrusted** brain (RL/AI, black box).
-- Verified envelope (fixed, enforced by the kernel): `B0 = { a : |a_j| ≤ L0 ∀j }`.
+- Specified envelope (enforcement is a model assumption): `B0 = { a : |a_j| ≤ L0 ∀j }`.
 - Incident memory `M = {(cᵢ, ℓᵢ)}`, similarity `s(c,c′)=cos`, threshold `τ`.
 - Effective limit: `Λ(c) = min(L0, min_{i: s(c,cᵢ)≥τ} ℓᵢ)`; applied action `a* = clamp(a_p, ±Λ(c))`.
 - Clearance barrier: at sensed frontal hazard distance `d`, the safe speed is
@@ -19,7 +18,7 @@ honestly). Matches the code in `safety-memory`, `safety-model`, `clearance-guard
 ## 1. Assumptions (validity conditions — explicit)
 - **(A1) Guard priority:** the Guard is a highest-priority protection domain on the *verified*
   seL4 scheduler, so it runs before any command reaches the actuators; its response time ≤ one
-  control cycle `T`. *(Guaranteed by the verified seL4 architecture.)*
+  control cycle `T`. *(Assumed in the mathematical argument; target-level evidence is not established by this checkout.)*
 - **(A2) Final authority on the path:** every command reaching the actuators passes through the
   Guard (no side path). *(Enforced by the system description: actuation reads only `OFF_APPROVED`.)*
 - **(A3) Braking capability:** the robot's real deceleration ≥ the `a` used in `v_safe`
@@ -42,7 +41,7 @@ honestly). Matches the code in `safety-memory`, `safety-model`, `clearance-guard
 
 **Theorem 1 (envelope safety — containment).** Under (A1)(A2): `∀t, a*_t ∈ B0`.
 *Proof.* `Λ(c) = min(L0, …) ≤ L0`; and `a* = clamp(a_p, ±Λ)` ⇒ `|a*_j| ≤ Λ(c) ≤ L0` ⇒ `a* ∈ B0`.
-By (A2) the applied command equals `a*`. ∎ *(Machine-checked: `never_exceeds_static_envelope` +
+By (A2) the applied command equals `a*`. ∎ *(Sampled property-test evidence (not a source proof): `never_exceeds_static_envelope` +
 the seL4 property.)*
 
 **Theorem 2 (monotone tightening).** The update `record_incident` preserves (I2).
@@ -59,21 +58,21 @@ the kernel's code/proof. ∎ *(This is the core value: learning does not break v
 `v ≤ v_safe(d)` every cycle, it never penetrates `d_min` in front of a sensed hazard.
 *Proof.* `v_safe` solves `v·τ_r + v²/(2a) ≤ d − d_min` (reaction travel + braking). From any state,
 braking at `a` stops the robot within `d − d_min` even with reaction delay `τ_r` ⇒ `d_min` is never
-reached. Induction over cycles preserves the invariant. ∎ *(Machine-checked:
+reached. Induction over cycles preserves the invariant. ∎ *(Sampled property-test evidence (not a source proof):
 `braking_guarantee_never_violates` + `bad_brain_kept_safe_in_sim`; empirically `sil-clearance`: 67 → 0.)*
 
-## 4. Beyond reactive: the value of adaptation (proven empirically)
+## 4. Beyond reactive: the value of adaptation (reported empirical observations)
 The reactive barrier (Theorem 4) only guarantees safety for **sensed** hazards (A4). **Unsensed**
 hazards (contextual: slip, tilt, a learned danger) are guaranteed by no reactive barrier and no
 reasonable fixed limit. The **incident memory** learns them from experience and tightens `Λ(c)`
 there (I2).
-- **Utility proof (`sil-ablation`, Pareto frontier):** the adaptive method = static-slow safety
+- **Reported utility observation (`sil-ablation`, Pareto frontier):** the adaptive method = static-slow safety
   (zero unsafe) at **~1.8× the liveness**, and is safe where CBF/Simplex are blind. ⇒ no
   fixed/manual envelope achieves (safe ∧ fast) together without prior knowledge of the hazards.
 
 ## 5. Limits of the guarantees (honest — correct scope)
 - **(L1) Physically unverified:** (A3) braking capability needs calibration on real hardware;
-  noise/latency/slip can break the assumptions → today's guarantee is **in simulation/QEMU**, not
+  noise/latency/slip can break the assumptions → the available evidence is **host-simulation evidence**, not
   on a physical robot.
 - **(L2) Unsensed, unexperienced hazards:** anything neither sensed nor learned (a first incident,
   a sudden unseen hazard) **has no guarantee** — learning needs experience (or a born-cautious
@@ -85,7 +84,7 @@ there (I2).
   engineering responsibility outside the model.
 
 ## 6. Formal summary
-The system guarantees **mathematically** (Theorems 1–4) that any untrusted brain stays inside a
+The conditional mathematical arguments (Theorems 1–4) state that any untrusted brain stays inside a
 verified envelope + clearance barrier, and that learning does not break verification — **under
 explicit assumptions (§1) and within explicit limits (§5)**. The unique value: provable,
 model-agnostic safety that adapts in data, with a safety–liveness frontier that dominates fixed
@@ -110,7 +109,7 @@ An adaptation operator `U: M ↦ M′` **preserves verification** for property `
 depends only on facts **independent of `M`**; formally: `(⊢ φ under M) ⟹ (⊢ φ under M′) by the same
 proof, without re-derivation.`
 
-### 7.3 Theorems (full proofs)
+### 7.3 Conditional mathematical derivations
 **Theorem 1 (containment).** `∀M, ∀x, ∀a_p: G_M(x,a_p) ∈ B0`.
 *Proof.* By definition `Λ_M(x) = min(L0, …) ≤ L0`, so `B(x) ⊆ B0`, and `Π_{B(x)}` returns a point in
 `B(x)`. Hence `G_M(x,a_p) ∈ B(x) ⊆ B0`. ∎ *(`never_exceeds_static_envelope`.)*
