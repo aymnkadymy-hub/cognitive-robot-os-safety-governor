@@ -78,3 +78,19 @@ jobs:
           python3 -B -O verification/formal-math/prove_chunk_partition.py
           python3 -B -O verification/formal-math/prove_encoding_injective.py
           python3 -B -O verification/formal-math/prove_evidence_logic.py
+
+  passive-simulator:
+    name: Passive synthetic simulator evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned headless simulator dependencies
+        run: python -m pip install --disable-pip-version-check mujoco-core==4.2.0 numpy==2.3.5
+      - name: Run passive simulator fixtures and analytic checks
+        run: python -B verification/simulator-evidence/passive_scenes.py
