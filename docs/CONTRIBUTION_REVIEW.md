@@ -1,8 +1,8 @@
 # Contribution review: JorgeGBeltre's architectural proposal
 
-Status on 30 December 2026: **selective review in progress**. The purpose of this record is to
+Status on 30 December 2026: **category-level contribution inventory complete; implementation and target review remain held**. The purpose of this record is to
 credit the originating proposals, retain independent evidence, and distinguish actual main-branch
-changes from unmerged candidates. It is not a completion report or a safety certification.
+changes from unmerged candidates. It records the completed category-level review, not a completed implementation audit or a safety certification.
 
 ## Proposal lineage
 
@@ -168,7 +168,7 @@ the software implementation. The ledger also distinguishes counterexamples,
 sensitivity controls and unverified source correspondence.
 
 The merged review sequence [#6](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/pull/6)
-through [#15](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/pull/15)
+through [#16](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/pull/16)
 was checked on GitHub. The independently developed evidence work is credited
 separately from #11's extracted comparator and #13's selective dependency
 organization. The historical #4 and #5 test receipts remain branch-specific;

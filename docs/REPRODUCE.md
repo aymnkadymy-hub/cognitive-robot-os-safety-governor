@@ -87,5 +87,4 @@ scripts/build.sh all       # everything in sequence
 
 ## 5. Expected wall-clock
 
-On a typical laptop, each SiL experiment compiles in a few seconds and runs in well under a
-minute. The full `scripts/reproduce.sh` completes in a couple of minutes from a clean checkout.
+Historical runtime estimates were not independently measured for the current revision.
