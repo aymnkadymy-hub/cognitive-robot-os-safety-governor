@@ -1,6 +1,6 @@
 # Verification ledger — claims, tests and proof harnesses
 
-The repository provides two forms of verification tooling:
+For implementation-level claims, the repository includes two kinds of tooling:
 
 1. **Property tests** (`proptest`): exercise invariants on sampled inputs. A passing test
    does not establish a universal theorem. Run with stock `cargo test`.
@@ -13,6 +13,11 @@ invoke Kani; this repository does not contain a committed Kani result log or int
 development. The table maps claims to available tests and intended proof obligations, not
 to independently completed proofs. See the mathematical assumptions and proof sketches in
 [`FORMAL_GUARANTEES.md`](FORMAL_GUARANTEES.md).
+
+Separate [mathematical models](../verification/formal-math/README.md) check explicit abstract
+obligations and counterexample controls. [Passive simulator evidence](../verification/simulator-evidence/README.md)
+checks independent synthetic observations and their recording integrity, not CROS execution.
+Neither establishes source-to-spec refinement.
 
 ## Theorem ↔ evidence
 

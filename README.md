@@ -11,7 +11,8 @@ robot operating system.
 
 [**Research paper**](https://doi.org/10.5281/zenodo.20645786) ·
 [**Repository map**](docs/REPOSITORY_MAP.md) ·
-[**Results and limitations**](#evidence-and-limitations)
+[**Results and limitations**](#evidence-and-limitations) ·
+[**Independent simulator evidence**](verification/simulator-evidence/README.md)
 
 **Status:** host simulation reference results, sampled tests, and independent mathematical
 model checks are available. Completed implementation-level proof runs and physical-hardware
@@ -25,6 +26,7 @@ validation are not established by this checkout.
 | [Simulation results](results/reference/B-sil-eval.txt) | Six environments, eight simulated methods, 40 paired seeds per cell; unsafe-event counts and distance, with 95% confidence intervals. |
 | [Ablation](results/reference/C-sil-experiments.txt) and [safety–liveness comparison](results/reference/D-sil-ablation.txt) | In the familiar scenario, removing memory or similarity increases mean unsafe events from 0 to 29. In the separate ablation run, warm adaptation and the conservative static baseline each record zero unsafe events, with distances of 759 m and 420 m. These are scenario-specific results. |
 | [Stress results](results/reference/F-sil-stress.txt) | The simulated collision metric degrades under adverse conditions. Containment of policy outputs within the static envelope is not a guarantee of collision-free physical operation. |
+| [Independent simulator evidence](verification/simulator-evidence/README.md) | Five passive synthetic fixtures, recording alignment and evidence-integrity checks; separate from CROS execution or physical validation. |
 | [Timing results](results/reference/E-bench-guard.txt) | The reference x86-64 host mean is 38 ns for a fixed configuration. Memory recall scales with the retained entries (see experiment 10 in [C](results/reference/C-sil-experiments.txt)); this is not an on-target worst-case execution-time measurement. |
 
 The [evaluation](docs/EVALUATION.md) reports lower mean unsafe-event counts for the cold adaptive
@@ -39,7 +41,8 @@ These results describe the simulated experimental metric, not a general safety g
 The repository includes Kani bounded model-checking harnesses and mathematical proof sketches
 ([assumptions and guarantees](docs/FORMAL_GUARANTEES.md), [ledger](docs/VERIFICATION.md)).
 The current workflow runs host tests, selected reproduction comparisons, and separate
-[independent mathematical model checks](verification/formal-math/README.md). It does not
+[independent mathematical model checks](verification/formal-math/README.md), plus a distinct
+[passive simulator job](verification/simulator-evidence/README.md). It does not
 run Kani or seL4/QEMU or establish source-to-spec refinement. Read the
 [proposition ledger](verification/formal-math/PROPOSITION_LEDGER.md) for each claim's scope.
 The paper reports a seL4/QEMU demonstration; this checkout contains an optional build/boot recipe
@@ -84,6 +87,7 @@ not a CI reference gate). Absolute timing depends on the host. See the full
 | [training/](training/) | Optional policy training and export |
 | [scripts/](scripts/) | Reproduction, build and documentation utilities |
 | [results/reference/](results/reference/) | Recorded reference outputs, with [provenance and commands](results/README.md) |
+| [verification/](verification/) | Independent arithmetic models and passive simulator evidence |
 | [docs/](docs/) | Design, assumptions, verification and experiment notes |
 
 Read the [repository and crate map](docs/REPOSITORY_MAP.md) first, followed by
