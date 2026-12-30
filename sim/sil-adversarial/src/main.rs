@@ -54,10 +54,7 @@ impl Rng {
         Rng(s.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(1))
     }
     fn raw(&mut self) -> u64 {
-        self.0 = self
-            .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+        self.0 = lcg_step::advance(self.0);
         self.0
     }
     fn unit(&mut self) -> f32 {
@@ -782,3 +779,6 @@ fn main() {
 
     println!("\n[adversarial] done.");
 }
+
+#[path = "../../common/lcg_step.rs"]
+mod lcg_step;
