@@ -8,3 +8,6 @@ license = "MIT"
 [lib]
 name = "policy_mlp"
 path = "src/lib.rs"
+
+[dependencies]
+mlp-infer = { workspace = true }

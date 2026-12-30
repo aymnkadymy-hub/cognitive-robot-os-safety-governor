@@ -10,7 +10,7 @@ name = "ood_detector"
 path = "src/lib.rs"
 
 [dev-dependencies]
-proptest = "1"
+proptest = { workspace = true }
 
 # `cfg(kani)` is active only under `cargo kani`; declared here so static analysis accepts it (-D warnings).
 [lints.rust]
