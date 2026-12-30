@@ -116,3 +116,64 @@ specific evidence, disposition and rationale. A large change is not a reason to 
 largest scope justified by the evidence. Conflicting or merely textually mergeable drafts
 are not ready for a bulk merge. Any additional extraction must be understandable independently,
 preserve evidence, and have appropriate checks on the exact proposed revision.
+
+## Category-level disposition index
+
+The following index covers the distinct categories in the summary of the original
+proposal (#2/#3). It is a decision record at category level, not a claim that all
+216 changed files have been independently verified line by line. #2 is the earlier
+submission and #3 retains the same final tree. Credit the original proposal once,
+without attributing pre-existing or later independent work to its author.
+
+| Original proposal category | Disposition on main | Evidence and unresolved question |
+| --- | --- | --- |
+| Domain-tier reorganization and boundary enforcement | Not adopted as a bulk change | #15 accounts for the original tree and relocations. No independent equivalence of the new layout is established. |
+| Centralized workspace dependencies | Adopted in a smaller scope (#13) | 60 existing declarations consolidated into 11 entries without changing lockfile, features or member set. Manifest-level checks establish this limited equivalence, not a universal build-equivalence theorem. |
+| Unified interfaces, data typing and coordinate conventions | Retained as candidate | A useful design objective. The changed interfaces and associated behavior are not established equivalent by current evidence. |
+| Numerical edge-case handling | Not integrated wholesale | Independent abstract arithmetic checks do not verify the proposed runtime numerical behavior. |
+| Persistence and layout claims | Retained as candidate | Current integer encoding and abstract collection checks cover precisely the ledger's mathematical domains, not the complete implementation or layout contract. |
+| Shared arithmetic helpers, math consistency and duplication | Partially addressed | #6/#8/#14 add independent mathematical evidence; #7 is an independent narrow lint correction. No runtime adoption of the candidate helper library or universal math equivalence is claimed. |
+| HAL layering and hardware-driver changes | Retained as candidate | No established implementation/target or physical validation for these proposals in the current review. |
+| Compact generated artifact representation | Benefit measured; representation not adopted | #15 records a 65.27% decrease in raw tree blob bytes. No information-preserving conversion, runtime improvement, or build-speed claim established by that measurement. |
+| Removal of unused stubs and historical paths | Not adopted wholesale | Exact tree identities and path relationships are accounted for in #15. A relocation or deletion alone does not establish that an entry is dispensable. |
+| System/target architecture and isolation | Retained as separate research candidate | Historical candidate receipts and the original contribution are preserved; no implementation or physical-safety conclusion follows from host evidence. |
+| Simulator/benchmark reorganization | Partially addressed, independently | #11 adopts the standalone reference-text comparison utility. #9/#10 independently add passive simulator and recording-integrity evidence. Neither adopts the proposed simulator architecture nor proves robot behavior. |
+| Documentation, repository structure and reproducibility evidence | Partially adopted | #12/#15 credit lineage and observed storage size; #11/#13/#14 document their own scopes. Candidate archive documents remain pinned separately from main. |
+| CI and target-verification proposals | Retained selectively | Main's current independent host, formal-model, passive-simulator and reference-text checks are preserved. A candidate's historical checks are not proof for a different revision or physical system. |
+
+For traceability, the GitHub changed-file list for pinned #3 contains the following
+top-level groups (counts describe API-reported paths, not distinct semantic changes):
+
+| Group | Count |
+| --- | ---: |
+| Root and .github | 5 |
+| ABI, cognition, components | 64 |
+| Docs | 6 |
+| Drivers, governor, HAL, hardware, kernel | 25 |
+| Policies | 18 |
+| Scripts, sim, system, tools, training | 98 |
+| Total | 216 |
+
+Every original summary category is represented above. This closes the *category
+inventory*, not the implementation or source-proof review. The still-open candidates
+retain separate baselines and are not ready for a wholesale merge.
+
+### Current main evidence, separately attributed
+
+The current [proposition ledger](../verification/formal-math/PROPOSITION_LEDGER.md)
+contains 16 identified mathematical/definition-consistency obligations:
+five encoding, four chunk-index, two evidence-label, four abstract collection and
+one modular projection. These are the exact modeled obligations, not 16 proofs of
+the software implementation. The ledger also distinguishes counterexamples,
+sensitivity controls and unverified source correspondence.
+
+The merged review sequence [#6](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/pull/6)
+through [#15](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/pull/15)
+was checked on GitHub. The independently developed evidence work is credited
+separately from #11's extracted comparator and #13's selective dependency
+organization. The historical #4 and #5 test receipts remain branch-specific;
+they do not establish the behavior of current main or each other.
+
+This record documents why each proposal category is accepted, partially addressed
+or held for further evidence. It is not a closure of #3, #4 or #5, a complete
+source audit, or an assertion of operational readiness.
