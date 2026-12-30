@@ -10,6 +10,8 @@ A research prototype studying adaptive runtime safety for learned policies. This
 - [Stored v2 results](results/v2/) and [the recorded revision](results/v2/REVISION): historical experiment outputs. [E8 post-hoc results](results/v2-posthoc/) are separate.
 - [Reader's guide](docs/v2/READER_GUIDE.md): version boundaries, source entry points and a development-only quick check.
 - [Selective upgrade verification](docs/SELECTIVE_UPGRADE.md): the earlier reviewed candidate and the scope of its checks.
+- [Formal evidence ledger](verification/formal-math/README.md): independent SMT obligations and their exact model boundaries, not a proof of the deployed system.
+- [V2 regression observations](verification/v2-regression/README.md): version-specific development comparisons, including documented differences from earlier references; these do not establish scientific ground truth.
 
 The v2 question concerns repeat incidents from onboard-detected hazards in unseen simulated layouts, task completion, and comparison with methods receiving the same incident stream. The protocol also studies calibration and limits of memory. This differs from the earlier June preprint evaluation; use the corresponding source and results when describing either study.
 
