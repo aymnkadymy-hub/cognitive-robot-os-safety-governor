@@ -10,4 +10,4 @@ name = "cartpole_sim"
 path = "src/lib.rs"
 
 [dependencies]
-libm = "0.2"   # sin/cos for no_std (seL4 + host)
+libm = { workspace = true }   # sin/cos for no_std (seL4 + host)

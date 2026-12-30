@@ -10,10 +10,10 @@ name = "safety_model"
 path = "src/lib.rs"
 
 [dependencies]
-libm = "0.2"
+libm = { workspace = true }
 
 [dev-dependencies]
-proptest = "1"
+proptest = { workspace = true }
 
 # `cfg(kani)` is active only under `cargo kani`; declared here so static analysis accepts it (-D warnings).
 [lints.rust]

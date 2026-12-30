@@ -54,6 +54,19 @@ exclude = [
     "components/sel4-memory-pd",
 ]
 
+[workspace.dependencies]
+brain-os-abi = { path = "components/brain-os-abi" }
+cartpole-sim = { path = "components/cartpole-sim" }
+clearance-guard = { path = "components/clearance-guard" }
+hal = { path = "components/hal" }
+libm = "0.2"
+neural-memory = { path = "components/memory" }
+ood-detector = { path = "components/ood-detector" }
+proptest = "1"
+safety-memory = { path = "components/safety-memory" }
+safety-model = { path = "components/safety-model" }
+world-memory = { path = "components/world-memory" }
+
 [profile.release]
 opt-level = 3
 lto = true
