@@ -71,8 +71,10 @@ diff <(grep -E '^\[eval\]|^=== environment' my-B.txt) \
      <(grep -E '^\[eval\]|^=== environment' results/reference/B-sil-eval.txt)
 ```
 
-A clean diff confirms the selected rows match the committed reference, not every experiment or
-platform. The [CI workflow](.github/workflows/ci.yml) runs workspace format, check, lint and test
+A clean diff is meaningful only if the run completed, both files are nonempty and the
+intended rows exist in both. It does not confirm every experiment or platform. For a separate
+file-only check with explicit scope and a negative control, see the
+[reference comparator](tools/reference-output-compare/README.md). The [CI workflow](.github/workflows/ci.yml) runs workspace format, check, lint and test
 steps and compares the B, C, D and F outputs (timing is not compared for C; the E benchmark is
 not a CI reference gate). Absolute timing depends on the host. See the full
 [reproduction guide](docs/REPRODUCE.md) and [environment requirements](docs/ENVIRONMENT.md).
@@ -87,6 +89,7 @@ not a CI reference gate). Absolute timing depends on the host. See the full
 | [training/](training/) | Optional policy training and export |
 | [scripts/](scripts/) | Reproduction, build and documentation utilities |
 | [results/reference/](results/reference/) | Recorded reference outputs, with [provenance and commands](results/README.md) |
+| [Reference output comparator](tools/reference-output-compare/README.md) | Standalone text comparison with explicit normalization and negative controls |
 | [verification/](verification/) | Independent arithmetic models and passive simulator evidence |
 | [docs/](docs/) | Design, assumptions, verification and experiment notes |
 
