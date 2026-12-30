@@ -29,6 +29,7 @@ some matching content predates the proposal.
 | Workspace dependency organization | Selective extraction of 60 existing dependency declarations into 11 workspace-level declarations, without a new workspace member, lockfile or feature change. Static normalization and manifest-only Cargo metadata checks are described below. No wholesale workspace redesign. |
 | Shared generic arithmetic | Candidate implementation and documented sampled comparisons exist; implementation-wide equivalence and integration are not established on main. Held separately. |
 | Compact artifact packaging | Data-level comparison and a slower standalone compile are reported in candidate notes. No adoption; broader benchmark evidence and compatibility remain unresolved. |
+| Standalone abstract model evidence | Collection and fixed modular arithmetic models extracted from the selective candidate evidence with expanded negative controls. See [formal receipts](../verification/formal-math/RECEIPTS.md); this is not integration or proof of the runtime. |
 | Documentation and evidence provenance | Selective credit and evidence boundaries recorded here and in #11; main's newer verification and simulator notes must not be overwritten by old candidate documentation. |
 | Larger architecture, runtime, target and hardware proposals | Not adopted wholesale; no source-to-spec refinement, target execution or hardware validation has been established for the proposed architecture. Keep separate from the accepted evidence work. |
 
