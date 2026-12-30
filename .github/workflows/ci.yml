@@ -94,3 +94,18 @@ jobs:
         run: python -m pip install --disable-pip-version-check mujoco-core==4.2.0 numpy==2.3.5
       - name: Run passive simulator fixtures and analytic checks
         run: python -B verification/simulator-evidence/passive_scenes.py
+
+  reference-text-qa:
+    name: Standalone reference text comparator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check comparison scope and negative controls
+        working-directory: tools/reference-output-compare
+        run: python -B -m unittest -v

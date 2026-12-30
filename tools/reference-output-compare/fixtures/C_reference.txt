@@ -1,0 +1,5 @@
+  memory recall  (effective_limit, CAP=128, DIM=2) : 19 ns/call  (O(CAP), linear)
+  memory update  (record_incident)                  : 472 ns/call
+     N=    10 CAP=    16: entries     10 | recall     20.2 ns |       288 bytes (    0.3 KB)
+  (full guard decision ~40-76 ns — see sim/bench-guard)
+mock summary deterministic=7

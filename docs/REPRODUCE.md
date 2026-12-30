@@ -55,8 +55,12 @@ diff <(grep -E '^\[eval\]|^=== environment' /tmp/mine.txt) \
   && echo "EXACT MATCH"
 ```
 
-A clean `EXACT MATCH` means the selected evaluation rows match the committed reference file.
-It does not imply all experiments, toolchains or platforms were reproduced. Timing in
+A clean `EXACT MATCH` is evidence only if the observed run exited successfully, both files
+are present and nonempty, and the intended records exist in both. It does not imply all
+experiments, toolchains or platforms were reproduced. The separate
+[reference text comparator](../tools/reference-output-compare/README.md) records input hashes,
+selected scope and a supplied negative control. Missing or unreadable evidence is incomplete,
+not a match. Hashes identify bytes, not the producer or actual execution. Timing in
 `E-bench-guard.txt` depends on the host; both measurements and ratios can vary.
 
 ## 3. Optional: seL4-on-QEMU reflex arc
