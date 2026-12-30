@@ -1,6 +1,6 @@
-# CI — verifies the artifact's central claim on every push: the code builds, the
-# theorems' property tests pass, and the deterministic experiments reproduce the committed
-# reference outputs bit-for-bit (timing lines, which are host-dependent, are excluded).
+# Host CI checks build, lint, tests and selected reference-output comparisons.
+# These checks do not establish mathematical theorems, full-system correctness,
+# physical hardware behavior or a completed seL4 verification.
 name: CI
 
 on:
@@ -35,7 +35,7 @@ jobs:
       - name: Lint (clippy, deny warnings)
         run: cargo clippy --workspace --all-targets --release -- -D warnings
 
-      - name: A) Property tests — the theorems, machine-checked
+      - name: A) Workspace tests and sampled properties (not a formal proof)
         run: cargo test --workspace --release
 
       - name: B) Multi-environment evaluation reproduces the reference
@@ -59,3 +59,20 @@ jobs:
         run: |
           cargo run --release -p sil-stress > my-F.txt
           diff my-F.txt results/reference/F-sil-stress.txt
+
+  formal-models:
+    name: Independent arithmetic models (Z3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Z3 runtime library
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libz3-4
+      - name: Check independent mathematical models and SAT controls
+        run: |
+          python3 -B -O verification/formal-math/prove_le32.py
+          python3 -B -O verification/formal-math/prove_chunk_partition.py

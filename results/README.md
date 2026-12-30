@@ -7,7 +7,7 @@ command mapping below for provenance.
 
 ## How these were produced
 - Toolchain: `rustc 1.96.0` (recorded in [`reference/00-toolchain.txt`](reference/00-toolchain.txt)).
-- Each file = `cargo run --release` (experiments) or `cargo test --release` (theorems), stdout only.
+- Each file = `cargo run --release` (experiments) or `cargo test --release` (sampled host tests), stdout only.
 - The current CI configuration compares selected or full outputs for B, C, D and F, with
   timing lines excluded for C. A clean comparison confirms the specified program output matches
   this reference. E is a host benchmark, not a CI reference gate.
