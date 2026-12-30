@@ -27,8 +27,8 @@ some matching content predates the proposal.
 | --- | --- |
 | Evidence comparison tooling | Adopted on main through #11. A standalone text-only utility from the selective candidates, with synthetic fixtures, 14 unit tests and a dedicated CI job; it does not establish reproduction or physical validity. See [reference comparator](../tools/reference-output-compare/README.md). |
 | Workspace dependency organization | Selective extraction of 60 existing dependency declarations into 11 workspace-level declarations, without a new workspace member, lockfile or feature change. Static normalization and manifest-only Cargo metadata checks are described below. No wholesale workspace redesign. |
-| Shared generic arithmetic | Candidate implementation and documented sampled comparisons exist; implementation-wide equivalence and integration are not established on main. Held separately. |
-| Compact artifact packaging | Data-level comparison and a slower standalone compile are reported in candidate notes. No adoption; broader benchmark evidence and compatibility remain unresolved. |
+| Shared generic arithmetic | The identical helper-library manifests and docs in #4/#5 describe a promising reuse strategy and candidate-only synthetic parity. The standalone module has no independent main caller; adding it alone would be unused. Keep this as an evaluated candidate until its actual integration and evidence can be established. Main has separate, merged abstract arithmetic checks. |
+| Compact artifact packaging | An important observed size reduction: the complete proposal tree has about 65.3% fewer raw blob bytes than its historical base. Candidate notes report data-level comparison and slower standalone compilation. This motivates continued evaluation, but size alone does not establish packaging equivalence or performance. |
 | Standalone abstract model evidence | Collection and fixed modular arithmetic models extracted from the selective candidate evidence with expanded negative controls. See [formal receipts](../verification/formal-math/RECEIPTS.md); this is not integration or proof of the runtime. |
 | Documentation and evidence provenance | Selective credit and evidence boundaries recorded here and in #11; main's newer verification and simulator notes must not be overwritten by old candidate documentation. |
 | Larger architecture, runtime, target and hardware proposals | Not adopted wholesale; no source-to-spec refinement, target execution or hardware validation has been established for the proposed architecture. Keep separate from the accepted evidence work. |
@@ -36,6 +36,30 @@ some matching content predates the proposal.
 The independent changes in #6–#10 document or check ordinary mathematical models, host
 lint, passive simulation observations and recording integrity. They must not be counted as
 integration of the original architectural proposal or proof that a physical system is safe.
+
+## Original architecture tree accounting
+
+The original historical base `2e5b1558376accf377a8be45206a22418f87c83f` contains 166
+non-tree entries; the final #3 tree contains 164. Comparing the union of raw path names and
+Git blob identities yields 231 changed paths. GitHub's 216-file PR count uses its own rename
+and change representation, so the two counts are not contradictory.
+
+| Raw tree relationship | Paths |
+| --- | ---: |
+| Same path, different content or mode | 55 |
+| New path with new content | 55 |
+| New path reusing exact old content | 32 |
+| Old path whose exact content survives elsewhere | 33 |
+| Old path whose exact content is absent in the proposal | 56 |
+
+These counts describe exact blob identity and location, not functionality, authorship or errors.
+A removed textual representation may be replaced intentionally by a new binary representation.
+A matching blob at another path identifies a possible relocation or duplicate, not proof of a
+one-to-one rename. The proposal's raw tree blob bytes fell from 5,098,294 to 1,770,475, a
+65.27% reduction. This is substantial and merits credit as a storage-size benefit of the
+overall proposed tree. It is not compressed Git repository size, RAM, build speed, runtime
+speed or proof of information-preserving conversion. The size calculation reads public Git
+tree metadata only, not the binary data or executable source.
 
 ## Twelve different shared paths: branch-specific review
 
