@@ -90,6 +90,7 @@ not a CI reference gate). Absolute timing depends on the host. See the full
 | [scripts/](scripts/) | Reproduction, build and documentation utilities |
 | [results/reference/](results/reference/) | Recorded reference outputs, with [provenance and commands](results/README.md) |
 | [Reference output comparator](tools/reference-output-compare/README.md) | Standalone text comparison with explicit normalization and negative controls |
+| [Contribution review](docs/CONTRIBUTION_REVIEW.md) | Proposal attribution, branch-specific evidence, and adoption status |
 | [verification/](verification/) | Independent arithmetic models and passive simulator evidence |
 | [docs/](docs/) | Design, assumptions, verification and experiment notes |
 
