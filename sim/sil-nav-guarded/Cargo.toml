@@ -11,5 +11,5 @@ path = "src/main.rs"
 
 [dependencies]
 nav-policy = { path = "../../components/nav-policy" }
-clearance-guard = { path = "../../components/clearance-guard" }
-libm = "0.2"
+clearance-guard = { workspace = true }
+libm = { workspace = true }

@@ -10,4 +10,4 @@ name = "sil-world"
 path = "src/main.rs"
 
 [dependencies]
-world-memory = { path = "../../components/world-memory" }
+world-memory = { workspace = true }

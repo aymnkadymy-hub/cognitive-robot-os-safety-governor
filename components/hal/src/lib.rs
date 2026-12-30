@@ -9,6 +9,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "sim")]
 use cartpole_sim::{State, FORCE_MAG};
 
 /// Robot body interface: sense current state + apply a normalized motion command.
@@ -20,10 +21,12 @@ pub trait RobotBody {
 }
 
 /// Simulated body implementation: cart-pole. (Replaced by `RealBody` on hardware.)
+#[cfg(feature = "sim")]
 pub struct SimBody {
     state: State,
 }
 
+#[cfg(feature = "sim")]
 impl SimBody {
     /// Simulated body with an initial pendulum tilt.
     pub fn new(theta0: f32) -> Self {
@@ -41,6 +44,7 @@ impl SimBody {
     }
 }
 
+#[cfg(feature = "sim")]
 impl RobotBody for SimBody {
     fn sense(&self) -> [f32; 4] {
         self.state.as_vec()
@@ -52,10 +56,12 @@ impl RobotBody for SimBody {
 }
 
 /// Digital twin body for MuJoCo InvertedPendulum — the MuJoCo-trained policy runs directly on it.
+#[cfg(feature = "sim")]
 pub struct MujocoTwinBody {
     state: cartpole_sim::mujoco_twin::MjState,
 }
 
+#[cfg(feature = "sim")]
 impl MujocoTwinBody {
     pub fn new(theta0: f32) -> Self {
         Self {
@@ -74,6 +80,7 @@ impl MujocoTwinBody {
     }
 }
 
+#[cfg(feature = "sim")]
 impl RobotBody for MujocoTwinBody {
     fn sense(&self) -> [f32; 4] {
         self.state.as_vec() // MuJoCo order [x, theta, x_dot, theta_dot]
@@ -83,7 +90,7 @@ impl RobotBody for MujocoTwinBody {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "sim"))]
 mod tests {
     use super::*;
 

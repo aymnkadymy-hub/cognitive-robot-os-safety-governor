@@ -94,6 +94,10 @@ The main-branch history records the initial research artifact and preprint DOI o
 [CI workflow](.github/workflows/ci.yml) on 12 June. These are repository milestones,
 not a timeline of the entire research project.
 
+## Further verification
+
+The [formal evidence ledger](verification/formal-math/README.md) records scoped SMT checks, assumptions, counterexamples and their relation to source; it is distinct from empirical benchmarks and does not establish whole-system safety.
+
 ## Citation and license
 
 Companion research paper: *Verification-Preserving Adaptive Safety for Untrusted Robot Policies

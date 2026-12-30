@@ -1,0 +1,9 @@
+rustc 1.101.0 (4fe83d837 2026-12-22)
+
+running 3 tests
+test tests::bitwise_scaling_and_modulo_forms_unchanged ... ok
+test tests::known_vectors_and_wrapping ... ok
+test tests::many_steps_match_independent_widened_oracle ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

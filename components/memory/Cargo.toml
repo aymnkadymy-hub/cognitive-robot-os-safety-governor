@@ -8,3 +8,6 @@ license = "MIT"
 [lib]
 name = "neural_memory"
 path = "src/lib.rs"
+
+[dependencies]
+libm = { workspace = true }

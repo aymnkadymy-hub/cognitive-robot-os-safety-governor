@@ -10,7 +10,7 @@ name = "sil-eval"
 path = "src/main.rs"
 
 [dependencies]
-safety-memory = { path = "../../components/safety-memory" }
-clearance-guard = { path = "../../components/clearance-guard" }
+safety-memory = { workspace = true }
+clearance-guard = { workspace = true }
 neural-safety = { path = "../../components/neural-safety" }
-libm = "0.2"
+libm = { workspace = true }

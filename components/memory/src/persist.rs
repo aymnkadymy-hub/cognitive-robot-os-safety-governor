@@ -260,6 +260,27 @@ mod tests {
 
     const DIM: usize = 8;
 
+    #[test]
+    fn crc32_ieee_reference_and_segmented_updates() {
+        // Standard IEEE CRC-32 check value, plus an independent byte-range fixture.
+        // CRC detects accidental corruption; it is not an authentication mechanism.
+        for data in [b"".as_slice(), b"123456789".as_slice()] {
+            let expected = if data.is_empty() { 0 } else { 0xcbf4_3926 };
+            for split in 0..=data.len() {
+                let mut crc = Crc32::new();
+                crc.update(&data[..split]);
+                crc.update(&data[split..]);
+                assert_eq!(crc.finalize(), expected);
+            }
+        }
+        let data: [u8; 256] = core::array::from_fn(|index| index as u8);
+        let mut crc = Crc32::new();
+        for chunk in data.chunks(7) {
+            crc.update(chunk);
+        }
+        assert_eq!(crc.finalize(), 0x2905_8c73);
+    }
+
     // Storage region larger than the data by one empty record (simulates real flash:
     // the tail is zeros → MAGIC absent → EndOfLog).
     fn vec_buf(records: usize) -> Vec<u8> {
