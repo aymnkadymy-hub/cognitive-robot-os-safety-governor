@@ -3,7 +3,7 @@ name = "sil-cartpole"
 version = "0.1.0"
 edition = "2021"
 description = "Software-in-the-Loop: cartpole physics + the same brain/safety crates used on seL4"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-cartpole"

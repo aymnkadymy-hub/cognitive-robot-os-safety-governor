@@ -25,6 +25,8 @@ keywords:
 version: "0.1.0"
 date-released: "2026-06-11"
 repository-code: "https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor"
+# License of the cited historical 0.1.0 release; current main source is AGPL-3.0-only.
+# See LICENSE and NOTICE.md for current scope. Preprint DOI and citation are unchanged.
 license: MIT
 identifiers:
   - type: doi

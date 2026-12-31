@@ -3,7 +3,7 @@ name = "safety-model"
 version = "0.1.0"
 edition = "2021"
 description = "Generalizing danger model on egocentric features (learns, not memorizes) — tightening-only, no_std, seL4-ready"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "safety_model"

@@ -3,7 +3,7 @@ name = "sil-campaign"
 version = "0.1.0"
 edition = "2021"
 description = "Evaluation campaign: Risk-Map baseline, hyperparameter sensitivity, capacity scaling, catastrophic poisoning, OOD-shift curve, memory-variant ablation"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [dependencies]
 clearance-guard = { workspace = true }

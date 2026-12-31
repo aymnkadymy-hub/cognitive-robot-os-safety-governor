@@ -3,7 +3,7 @@ name = "behavior-fsm"
 version = "0.1.0"
 edition = "2021"
 description = "no_std behavior FSM (Idle/Search/Approach/Act/Recover) — decision layer for seL4"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "behavior_fsm"

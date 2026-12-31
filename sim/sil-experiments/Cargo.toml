@@ -3,7 +3,7 @@ name = "sil-experiments"
 version = "0.1.0"
 edition = "2021"
 description = "Full experiment battery: ablation, transfer, stress/breaking-point, adversarial, forgetting, memory-size, compute, failure-injection"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-experiments"

@@ -3,7 +3,7 @@ name = "sil-ablation"
 version = "0.1.0"
 edition = "2021"
 description = "Ablation: adaptive guard vs static envelopes / fixed CBF / Simplex on the safety-liveness Pareto frontier"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-ablation"

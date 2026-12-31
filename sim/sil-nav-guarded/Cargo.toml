@@ -3,7 +3,7 @@ name = "sil-nav-guarded"
 version = "0.1.0"
 edition = "2021"
 description = "Bridge B: a LEARNED navigation policy (no_std PPO) governed by the verified clearance guard"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-nav-guarded"

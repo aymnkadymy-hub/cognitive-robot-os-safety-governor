@@ -3,7 +3,7 @@ name = "clearance-guard"
 version = "0.1.0"
 edition = "2021"
 description = "Model-agnostic clearance barrier: caps speed so the robot can always brake before violating a minimum clearance. no_std, seL4-ready."
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "clearance_guard"

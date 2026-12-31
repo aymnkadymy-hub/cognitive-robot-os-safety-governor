@@ -3,7 +3,7 @@ name = "microkit-actuation-pd"
 version = "0.1.0"
 edition = "2021"
 description = "seL4 actuation/body PD: owns the simulated cartpole, applies the approved command"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "microkit-actuation-pd"

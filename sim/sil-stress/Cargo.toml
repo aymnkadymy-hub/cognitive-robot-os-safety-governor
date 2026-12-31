@@ -3,7 +3,7 @@ name = "sil-stress"
 version = "0.1.0"
 edition = "2021"
 description = "Break/stress tests: sensor noise+outliers, latency, physics shift, boundary oscillation, confirm_safe FP/FN, catastrophic forgetting, conflicting incidents — matched across adaptive/CBF/Simplex"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-stress"

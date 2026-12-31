@@ -3,7 +3,7 @@ name = "policy-mlp"
 version = "0.1.0"
 edition = "2021"
 description = "no_std MLP inference (weights trained off-device, run on-device)"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "policy_mlp"

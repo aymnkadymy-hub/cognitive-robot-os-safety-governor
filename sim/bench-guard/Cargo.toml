@@ -3,7 +3,7 @@ name = "bench-guard"
 version = "0.1.0"
 edition = "2021"
 description = "Empirical latency/jitter of one guard decision (same no_std crates as seL4) — real numbers, not architectural"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "bench-guard"

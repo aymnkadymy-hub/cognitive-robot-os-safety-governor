@@ -3,7 +3,7 @@ name = "sil-realworld"
 version = "0.1.0"
 edition = "2021"
 description = "Closed loop on REAL sensor data: camera -> world-memory + FSM + guardian"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-realworld"
