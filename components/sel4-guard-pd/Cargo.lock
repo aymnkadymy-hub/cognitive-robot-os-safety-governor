@@ -216,6 +216,7 @@ name = "microkit-guard-pd"
 version = "0.1.0"
 dependencies = [
  "clearance-guard",
+ "ood-detector",
  "reflex-abi",
  "safety-model",
  "sel4-microkit",
@@ -246,6 +247,10 @@ checksum = "cbb10614a03e671fcbb7f1421656788f9a761aab44563b83b07140c354fa9334"
 dependencies = [
  "lock_api",
 ]
+
+[[package]]
+name = "ood-detector"
+version = "0.1.0"
 
 [[package]]
 name = "paste"
@@ -476,6 +481,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "sel4-elf-header"
+version = "0.1.0"
+
+[[package]]
 name = "sel4-immediate-sync-once-cell"
 version = "0.1.0"
 
@@ -539,27 +548,15 @@ name = "sel4-panicking-env"
 version = "0.1.0"
 
 [[package]]
-name = "sel4-phdrs"
-version = "0.1.0"
-dependencies = [
- "sel4-phdrs-constants",
-]
-
-[[package]]
-name = "sel4-phdrs-constants"
-version = "0.1.0"
-
-[[package]]
 name = "sel4-runtime-common"
 version = "0.1.0"
 dependencies = [
  "cfg-if",
  "sel4",
  "sel4-ctors-dtors",
- "sel4-immutable-cell",
+ "sel4-elf-header",
  "sel4-initialize-tls",
  "sel4-panicking-env",
- "sel4-phdrs",
  "sel4-stack",
  "unwinding",
 ]
