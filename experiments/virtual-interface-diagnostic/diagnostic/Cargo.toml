@@ -1,0 +1,17 @@
+[package]
+name = "microkit-virtual-interface-diagnostic"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "microkit-virtual-interface-diagnostic"
+path = "src/main.rs"
+
+[dependencies]
+sel4-microkit = { path = "../rust-sel4/crates/sel4-microkit", default-features = false }
+educational-virtual-interfaces = { path = "../lib" }
+
+[profile.release]
+panic = "abort"
+lto = true

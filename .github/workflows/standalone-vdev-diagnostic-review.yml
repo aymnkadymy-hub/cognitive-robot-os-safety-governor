@@ -1,0 +1,101 @@
+name: Standalone virtual no_std mock diagnostic review
+on:
+  push:
+    branches: [review/ci-standalone-virtual-interface-diagnostic-20261231]
+permissions:
+  contents: read
+jobs:
+  standalone-virtual-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify standalone source inputs and no mapped devices or channels
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          mkdir "$RUNNER_TEMP/vdev-evidence"
+          ev="$RUNNER_TEMP/vdev-evidence"
+          cd experiments/virtual-interface-diagnostic
+          sha256sum -c INPUT-SHA256SUMS | tee "$ev/input-hashes.log"
+          printf '%s  %s\n' 77b10d2204b834b1ccd2c34512b002cb2a9a97735137b4b043ebb1e7f761b9c7 lib/src/lib.rs d5930f6ca329703e87fa7a2f1a80595bf69176e8bcb5a14d29a2d8e4d0245587 diagnostic/Cargo.lock acb499ac1fe75c53f9ef180e06016ef69a42d9ab36685b8f3de39c744819da68 diagnostic.system | sha256sum -c -
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root=ET.parse('diagnostic.system').getroot()
+          assert root.tag=='system' and len(root)==1
+          pd=root[0]; assert pd.tag=='protection_domain' and len(pd)==1
+          assert pd.attrib['name']=='virtual-interface-diagnostic'
+          image=pd[0]; assert image.tag=='program_image' and image.attrib=={'path':'microkit-virtual-interface-diagnostic.elf'} and len(image)==0
+          print('One standalone PD, only program image, no mapped devices or channels')
+          PY
+          python3 -B -m unittest -v test_check_diagnostic > "$ev/observer-tests.log" 2>&1
+          git rev-parse HEAD > "$ev/revision.txt"
+      - name: Pinned Rust and virtual runner prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-arm clang libclang-dev lld gnupg
+          rustup toolchain install nightly-2026-04-04 --profile minimal --component rust-src
+          ev="$RUNNER_TEMP/vdev-evidence"
+          rustc +nightly-2026-04-04 --version --verbose | tee "$ev/rustc.txt"
+          qemu-system-aarch64 --version > "$ev/qemu.txt"
+          test "$(rustc +nightly-2026-04-04 --version --verbose | sed -n 's/^commit-hash: //p')" = 2972b5e59f1c5529b6ba770437812fd83ab4ebd4
+          cd experiments/virtual-interface-diagnostic
+          rustc +nightly-2026-04-04 --edition 2021 --test lib/src/lib.rs -o "$RUNNER_TEMP/vdev-host-tests"
+          "$RUNNER_TEMP/vdev-host-tests" > "$ev/host-run.log" 2>&1
+      - name: Verify signed official Microkit and exact rust-sel4 sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/vdev-sdk"; mkdir "$d"; cd "$d"; ev="$RUNNER_TEMP/vdev-evidence"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 240 https://github.com/seL4/microkit/releases/download/2.2.0/microkit-sdk-2.2.0-linux-x86-64.tar.gz -o sdk.tar.gz
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 60 https://github.com/seL4/microkit/releases/download/2.2.0/microkit-sdk-2.2.0-linux-x86-64.tar.gz.asc -o sdk.tar.gz.asc
+          printf '%s  %s\n' 4cac711ad0591f206c77aca6d33067fc06532c8830d1adf71bfddb274fdb10ba sdk.tar.gz 88956843978ebcd897e17ce8475e9c323d54fee7579951874f96254976590786 sdk.tar.gz.asc | sha256sum -c - | tee "$ev/sdk-hash-check.log"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 60 https://keys.openpgp.org/vks/v1/by-fingerprint/EFC6142CFE61C255B4CDE9596FBD87E84FA889BB -o key.asc
+          export GNUPGHOME="$d/gnupg"; mkdir -m700 "$GNUPGHOME"
+          test "$(gpg --batch --with-colons --import-options show-only --dry-run --import key.asc | awk -F: '$1=="fpr"{print $10;exit}')" = EFC6142CFE61C255B4CDE9596FBD87E84FA889BB
+          gpg --batch --import key.asc
+          gpg --batch --status-fd 1 --verify sdk.tar.gz.asc sdk.tar.gz > "$ev/sdk-signature.status" 2> "$ev/sdk-signature.stderr"
+          awk '$2=="VALIDSIG" && $NF=="EFC6142CFE61C255B4CDE9596FBD87E84FA889BB" {ok=1} END{exit !ok}' "$ev/sdk-signature.status"
+          tar xzf sdk.tar.gz
+          printf '%s  %s\n' 8fb01b0e9112077c7c5cbb762f5377d05492975f585d15c312240c68bc17e125 microkit-sdk-2.2.0/bin/microkit | sha256sum -c -
+          cd "$GITHUB_WORKSPACE/experiments/virtual-interface-diagnostic"; test ! -e rust-sel4
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 120 https://api.github.com/repos/seL4/rust-sel4/tarball/7a2321f2d84310ba7a09fe7f5988e6dcecde3566 -o "$d/rust-sel4.tar.gz"
+          printf '%s  %s\n' f873b4d0cf5bf087a69d03e0c449c109c01f68ecad708f9da704778535ea8c61 "$d/rust-sel4.tar.gz" | sha256sum -c - | tee "$ev/upstream-hash.log"
+          mkdir rust-sel4; tar xzf "$d/rust-sel4.tar.gz" --strip-components=1 -C rust-sel4
+      - name: Build only the standalone diagnostic and isolated image
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/experiments/virtual-interface-diagnostic"; cd "$root/diagnostic"
+          ev="$RUNNER_TEMP/vdev-evidence"; sdk="$RUNNER_TEMP/vdev-sdk/microkit-sdk-2.2.0"
+          export SEL4_INCLUDE_DIRS="$sdk/board/qemu_virt_aarch64/debug/include" SEL4_PLATFORM_INFO="$sdk/board/qemu_virt_aarch64/debug/platform_gen.json"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/vdev-target" CARGO_BUILD_JOBS=2
+          cargo +nightly-2026-04-04 build --locked --release -Z json-target-spec > "$ev/build.log" 2>&1 || { tail -60 "$ev/build.log"; exit 1; }
+          elf="$CARGO_TARGET_DIR/aarch64-sel4-microkit/release/microkit-virtual-interface-diagnostic.elf"; test -s "$elf"
+          readelf -h "$elf" > "$ev/readelf.txt"; grep -Eq 'Machine:.*AArch64' "$ev/readelf.txt"; grep -Eq 'Type:.*EXEC' "$ev/readelf.txt"
+          image="$RUNNER_TEMP/vdev-image"; mkdir "$image"; cp "$elf" "$image/"
+          "$sdk/bin/microkit" "$root/diagnostic.system" --search-path "$image" --board qemu_virt_aarch64 --config debug -o "$image/loader.img" -r "$image/report.txt" > "$ev/image-build.log" 2>&1
+          test -s "$image/loader.img"; (cd "$image"; sha256sum microkit-virtual-interface-diagnostic.elf loader.img) > "$ev/image-and-elf-sha256.txt"
+      - name: Bounded isolated standalone virtual mock execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="$RUNNER_TEMP/vdev-evidence"; image="$RUNNER_TEMP/vdev-image"
+          set +e
+          sudo unshare --net -- runuser -u "$USER" -- timeout --signal=TERM --kill-after=2s 20s qemu-system-aarch64 -machine virt,virtualization=on -cpu cortex-a53 -m size=2G -display none -serial stdio -monitor none -nic none -no-reboot -device loader,file="$image/loader.img",addr=0x70000000,cpu-num=0 > "$ev/serial.raw.log" 2>&1
+          rc=$?
+          set -e
+          python3 experiments/virtual-interface-diagnostic/check_diagnostic.py "$ev/serial.raw.log" --returncode "$rc" --receipt "$ev/guest-receipt.json"
+      - name: Preserve raw evidence, without binaries
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: standalone-virtual-interface-diagnostic-evidence
+          path: ${{ runner.temp }}/vdev-evidence/
+          if-no-files-found: error
+          retention-days: 7

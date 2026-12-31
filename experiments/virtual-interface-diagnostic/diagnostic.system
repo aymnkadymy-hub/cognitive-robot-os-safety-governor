@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Standalone educational diagnostic. No mapped device memory or channels. -->
+<system>
+    <protection_domain name="virtual-interface-diagnostic" priority="100" stack_size="0x10000">
+        <program_image path="microkit-virtual-interface-diagnostic.elf" />
+    </protection_domain>
+</system>
