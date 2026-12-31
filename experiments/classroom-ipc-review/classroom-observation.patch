@@ -1,0 +1,78 @@
+diff --git a/components/sel4-actuation-pd/src/main.rs b/components/sel4-actuation-pd/src/main.rs
+index 9b3bc6f..0ddb3d9 100644
+--- a/components/sel4-actuation-pd/src/main.rs
++++ b/components/sel4-actuation-pd/src/main.rs
+@@ -34,6 +34,7 @@ fn init() -> HandlerImpl {
+     h.publish_state();
+     h.write_u32(OFF_CYCLE, 0);
+     debug_println!("[body] starting closed loop: {} cycles", MAX_CYCLES);
++    debug_println!("[classroom-ipc] body send 0 0");
+     TO_COGNITIVE.notify();
+     h
+ }
+@@ -133,6 +134,9 @@ impl Handler for HandlerImpl {
+ 
+     fn notified(&mut self, _channels: ChannelSet) -> Result<(), Self::Error> {
+         let cycle = self.read_u32(OFF_CYCLE);
++        for channel in _channels.iter() {
++            debug_println!("[classroom-ipc] body recv {} {}", cycle, channel.index());
++        }
+         if cycle >= MAX_CYCLES {
+             return Ok(()); // loop has ended
+         }
+@@ -173,9 +177,11 @@ impl Handler for HandlerImpl {
+         }
+ 
+         if next >= MAX_CYCLES {
++            debug_println!("[classroom-ipc] done {}", next);
+             self.summary(next);
+             Ok(()) // stop (no notification)
+         } else {
++            debug_println!("[classroom-ipc] body send {} 0", next);
+             TO_COGNITIVE.notify(); // continue the loop
+             Ok(())
+         }
+diff --git a/components/sel4-guard-pd/src/main.rs b/components/sel4-guard-pd/src/main.rs
+index 4b9e655..d9ffaca 100644
+--- a/components/sel4-guard-pd/src/main.rs
++++ b/components/sel4-guard-pd/src/main.rs
+@@ -126,6 +126,9 @@ impl Handler for HandlerImpl {
+         let heartbeat = u64::from_le_bytes(b8);
+         let proposed = self.read_f32(OFF_PROPOSED);
+         let cycle = self.read_u32(OFF_CYCLE);
++        for channel in _channels.iter() {
++            debug_println!("[classroom-ipc] guard recv {} {}", cycle, channel.index());
++        }
+ 
+         let stalled = heartbeat_stalled(heartbeat, self.last_heartbeat);
+         self.last_heartbeat = heartbeat;
+@@ -212,6 +215,7 @@ impl Handler for HandlerImpl {
+             );
+         }
+ 
++        debug_println!("[classroom-ipc] guard send {} 1", cycle);
+         TO_ACTUATION.notify();
+         Ok(())
+     }
+diff --git a/components/sel4-memory-pd/src/main.rs b/components/sel4-memory-pd/src/main.rs
+index 9aa5b3c..96cb1be 100644
+--- a/components/sel4-memory-pd/src/main.rs
++++ b/components/sel4-memory-pd/src/main.rs
+@@ -76,6 +76,9 @@ impl Handler for HandlerImpl {
+ 
+     fn notified(&mut self, _channels: ChannelSet) -> Result<(), Self::Error> {
+         let cycle = self.read_u32(OFF_CYCLE);
++        for channel in _channels.iter() {
++            debug_println!("[classroom-ipc] brain recv {} {}", cycle, channel.index());
++        }
+         let state = self.read_state();
+ 
+         // Perception + memory: store the state as an embedding (experience).
+@@ -98,6 +101,7 @@ impl Handler for HandlerImpl {
+ 
+         self.write(OFF_PROPOSED, &proposed.to_le_bytes());
+         self.write(OFF_HEARTBEAT, &self.heartbeat.to_le_bytes());
++        debug_println!("[classroom-ipc] brain send {} 1", cycle);
+         TO_GUARD.notify();
+         Ok(())
+     }

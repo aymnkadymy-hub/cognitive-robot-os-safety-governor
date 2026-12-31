@@ -1,0 +1,118 @@
+name: Classroom QEMU observation experiment (not release)
+on:
+  push:
+    branches: [review/ci-classroom-observation-20261231]
+permissions:
+  contents: read
+jobs:
+  classroom-observation-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify exact merged source and observation-only inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(git rev-parse HEAD^)" = ac6b188598ab0b9ef279a11f121b271840a1c8c5
+          mkdir "$RUNNER_TEMP/classroom-evidence"
+          ev="$RUNNER_TEMP/classroom-evidence"
+          printf '%s  %s\n' \
+            837abf70666d9fae5f05887da134d9951a305355cc1f4f09568257255e393c4b components/sel4-memory-pd/Cargo.lock \
+            90ebdd4f8a3628f0c400f8b0568f91c2e307c7a6e0035e10501ac1d54f742b92 components/sel4-guard-pd/Cargo.lock \
+            c20a70232518ea250330e5eebda67df916625b2027dd9ab99d5b92df15a23a23 components/sel4-actuation-pd/Cargo.lock \
+            c45d7a44b63e939513a9df969364dc9b97579ee49417462aa70c22616474be09 kernel/reflex.system \
+            f6f40ee88e60fdade459de84589757fb715c4e4ee9a63df0e32f100d2e0077f3 experiments/classroom-ipc-review/classroom-observation.patch \
+            ab2b7de14aeea3f08c948ca427c35cce611c239ba15977169cb8deea603b1fb2 experiments/classroom-ipc-review/verify_classroom_ipc.py \
+            186ce6b1dc4d6582d2ab8b5cca7256412ee63739379bed463c48c804ec708f00 experiments/classroom-ipc-review/capture_serial.py \
+            a0c21db8a689daf228d8b7772a0e554eebeb4ac1942abf8d80e38ac923a50fb1 experiments/classroom-ipc-review/baseline.raw.log | sha256sum -c - | tee "$ev/input-hashes.log"
+          git diff --name-only HEAD^ HEAD > "$ev/branch-changed-files.txt"
+          diff -u <(printf '%s\n' .github/workflows/classroom-observation-experiment.yml experiments/classroom-ipc-review/{README.md,baseline.raw.log,capture_serial.py,classroom-observation.patch,verify_classroom_ipc.py}) "$ev/branch-changed-files.txt"
+          git rev-parse HEAD HEAD^ > "$ev/source-revisions.txt"
+          cp experiments/classroom-ipc-review/{README.md,baseline.raw.log,capture_serial.py,classroom-observation.patch,verify_classroom_ipc.py} "$ev/"
+          python3 "$ev/verify_classroom_ipc.py" --baseline "$ev/baseline.raw.log" --selftest --output "$ev/checker-selftest.json" > "$ev/checker-selftest.stdout"
+          git apply --check "$ev/classroom-observation.patch"
+          git apply "$ev/classroom-observation.patch"
+          git diff --check
+          git diff --name-only > "$ev/ephemeral-changed-files.txt"
+          diff -u <(printf '%s\n' components/sel4-{actuation,guard,memory}-pd/src/main.rs) "$ev/ephemeral-changed-files.txt"
+          git diff --numstat > "$ev/ephemeral-diff-numstat.txt"
+          test "$(awk '{s+=$1;d+=$2} END{print s,d}' "$ev/ephemeral-diff-numstat.txt")" = "14 0"
+          sha256sum components/sel4-{actuation,guard,memory}-pd/src/main.rs > "$ev/ephemeral-source-hashes.txt"
+      - name: Install isolated runner build and virtual boot prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-arm clang libclang-dev lld gnupg
+          rustup toolchain install nightly-2026-04-04 --profile minimal --component rust-src
+          ev="$RUNNER_TEMP/classroom-evidence"
+          rustc +nightly-2026-04-04 --version --verbose | tee "$ev/rustc.txt"
+          qemu-system-aarch64 --version > "$ev/qemu.txt"
+          test "$(rustc +nightly-2026-04-04 --version --verbose | sed -n 's/^commit-hash: //p')" = 2972b5e59f1c5529b6ba770437812fd83ab4ebd4
+      - name: Verify official signed Microkit and rust-sel4 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/classroom-sdk"; mkdir "$d"; cd "$d"
+          ev="$RUNNER_TEMP/classroom-evidence"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 240 https://github.com/seL4/microkit/releases/download/2.2.0/microkit-sdk-2.2.0-linux-x86-64.tar.gz -o sdk.tar.gz
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 60 https://github.com/seL4/microkit/releases/download/2.2.0/microkit-sdk-2.2.0-linux-x86-64.tar.gz.asc -o sdk.tar.gz.asc
+          printf '%s  %s\n' 4cac711ad0591f206c77aca6d33067fc06532c8830d1adf71bfddb274fdb10ba sdk.tar.gz 88956843978ebcd897e17ce8475e9c323d54fee7579951874f96254976590786 sdk.tar.gz.asc | sha256sum -c - | tee "$ev/sdk-hash-check.log"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 60 https://keys.openpgp.org/vks/v1/by-fingerprint/EFC6142CFE61C255B4CDE9596FBD87E84FA889BB -o key.asc
+          export GNUPGHOME="$d/gnupg"; mkdir -m700 "$GNUPGHOME"
+          test "$(gpg --batch --with-colons --import-options show-only --dry-run --import key.asc | awk -F: '$1=="fpr"{print $10;exit}')" = EFC6142CFE61C255B4CDE9596FBD87E84FA889BB
+          gpg --batch --import key.asc
+          gpg --batch --status-fd 1 --verify sdk.tar.gz.asc sdk.tar.gz > "$ev/sdk-signature.status" 2> "$ev/sdk-signature.stderr"
+          awk '$2=="VALIDSIG" && $NF=="EFC6142CFE61C255B4CDE9596FBD87E84FA889BB" {ok=1} END{exit !ok}' "$ev/sdk-signature.status"
+          tar xzf sdk.tar.gz
+          test -f microkit-sdk-2.2.0/board/qemu_virt_aarch64/debug/platform_gen.json
+          printf '%s  %s\n' 8fb01b0e9112077c7c5cbb762f5377d05492975f585d15c312240c68bc17e125 microkit-sdk-2.2.0/bin/microkit | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"; test ! -e tools/rust-sel4
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 120 https://api.github.com/repos/seL4/rust-sel4/tarball/7a2321f2d84310ba7a09fe7f5988e6dcecde3566 -o "$d/rust-sel4.tar.gz"
+          printf '%s  %s\n' f873b4d0cf5bf087a69d03e0c449c109c01f68ecad708f9da704778535ea8c61 "$d/rust-sel4.tar.gz" | sha256sum -c - | tee "$ev/upstream-source-hash.log"
+          mkdir tools/rust-sel4; tar xzf "$d/rust-sel4.tar.gz" --strip-components=1 -C tools/rust-sel4
+      - name: Build locked classroom QEMU protection domains only
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/classroom-sdk/microkit-sdk-2.2.0"
+          ev="$RUNNER_TEMP/classroom-evidence"
+          export SEL4_INCLUDE_DIRS="$sdk/board/qemu_virt_aarch64/debug/include"
+          export SEL4_PLATFORM_INFO="$sdk/board/qemu_virt_aarch64/debug/platform_gen.json"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/classroom-target" CARGO_BUILD_JOBS=2
+          for p in memory guard actuation; do
+            (cd "components/sel4-$p-pd" && cargo +nightly-2026-04-04 build --locked --release -Z json-target-spec) > "$ev/$p-build.log" 2>&1 || { tail -60 "$ev/$p-build.log"; exit 1; }
+            f="$CARGO_TARGET_DIR/aarch64-sel4-microkit/release/microkit-$p-pd.elf"
+            test -s "$f"; readelf -h "$f" > "$ev/$p-readelf.txt"
+            grep -Eq 'Machine:.*AArch64' "$ev/$p-readelf.txt"
+            grep -Eq 'Type:.*EXEC' "$ev/$p-readelf.txt"
+          done
+          (cd "$CARGO_TARGET_DIR/aarch64-sel4-microkit/release"; sha256sum microkit-{memory,guard,actuation}-pd.elf) > "$ev/pd-sha256.txt"
+          image="$RUNNER_TEMP/classroom-image"; mkdir "$image"
+          cp "$CARGO_TARGET_DIR"/aarch64-sel4-microkit/release/microkit-{memory,guard,actuation}-pd.elf "$image/"
+          "$sdk/bin/microkit" "$GITHUB_WORKSPACE/kernel/reflex.system" --search-path "$image" --board qemu_virt_aarch64 --config debug -o "$image/loader.img" -r "$image/report.txt" > "$ev/image-build.log" 2>&1
+          test -s "$image/loader.img"; (cd "$image"; sha256sum loader.img) > "$ev/image-sha256.txt"
+      - name: Bounded classroom-only virtual boot and actual stream capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="$RUNNER_TEMP/classroom-evidence"; image="$RUNNER_TEMP/classroom-image"
+          set +e
+          python3 "$ev/capture_serial.py" --out "$ev/live-capture" -- sudo unshare --net -- runuser -u "$USER" -- timeout --signal=TERM --kill-after=2s 45s qemu-system-aarch64 -machine virt,virtualization=on -cpu cortex-a53 -m size=2G -display none -serial stdio -monitor none -nic none -no-reboot -device loader,file="$image/loader.img",addr=0x70000000,cpu-num=0
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$ev/actual-exit-code.txt"
+          python3 "$ev/verify_classroom_ipc.py" --baseline "$ev/baseline.raw.log" --candidate "$ev/live-capture/serial.raw.log" --exit-code "$rc" --output "$ev/actual-verification.json"
+      - name: Preserve logs and hashes even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: classroom-observation-evidence
+          path: ${{ runner.temp }}/classroom-evidence/
+          if-no-files-found: error
+          retention-days: 7
