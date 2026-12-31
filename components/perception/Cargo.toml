@@ -3,7 +3,7 @@ name = "perception-encoder"
 version = "0.1.0"
 edition = "2021"
 description = "no_std perception encoder: sensory frame -> embedding vector"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "perception_encoder"

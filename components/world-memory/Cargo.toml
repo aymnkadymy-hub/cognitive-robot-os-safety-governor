@@ -3,7 +3,7 @@ name = "world-memory"
 version = "0.1.0"
 edition = "2021"
 description = "no_std spatial-semantic world model: embeddings + pose + class + time, queryable"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "world_memory"

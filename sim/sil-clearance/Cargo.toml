@@ -3,7 +3,7 @@ name = "sil-clearance"
 version = "0.1.0"
 edition = "2021"
 description = "Proves the clearance guard keeps a BAD brain (zero obstacle awareness) safe — safety from the OS, not the policy"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-clearance"

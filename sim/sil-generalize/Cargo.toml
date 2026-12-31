@@ -3,7 +3,7 @@ name = "sil-generalize"
 version = "0.1.0"
 edition = "2021"
 description = "Learns vs memorizes: egocentric danger model generalizes to MOVED obstacles; cell-lookup fails"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-generalize"

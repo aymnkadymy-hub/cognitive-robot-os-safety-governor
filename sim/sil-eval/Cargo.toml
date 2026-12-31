@@ -3,7 +3,7 @@ name = "sil-eval"
 version = "0.1.0"
 edition = "2021"
 description = "Rigorous evaluation: adaptive guard vs CBF/Simplex/static across 6 environments, N seeds, 95% CIs"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-eval"

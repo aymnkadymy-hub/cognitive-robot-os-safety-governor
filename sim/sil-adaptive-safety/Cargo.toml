@@ -3,7 +3,7 @@ name = "sil-adaptive-safety"
 version = "0.1.0"
 edition = "2021"
 description = "SIL: safety envelope that LEARNS to tighten from incidents (Claim A reduction-to-practice)"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-adaptive-safety"

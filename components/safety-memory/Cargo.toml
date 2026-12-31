@@ -3,7 +3,7 @@ name = "safety-memory"
 version = "0.1.0"
 edition = "2021"
 description = "Incident-driven MONOTONE-tightening safety envelope (Claim A) — no_std, seL4-ready"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "safety_memory"

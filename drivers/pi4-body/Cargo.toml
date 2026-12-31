@@ -3,7 +3,7 @@ name = "pi4-body"
 version = "0.1.0"
 edition = "2021"
 description = "RealBody: implements hal::RobotBody on Pi4 — MPU-6050 IMU via I2C (sense) + TB6612 motors via PWM/GPIO (actuate)"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "pi4_body"

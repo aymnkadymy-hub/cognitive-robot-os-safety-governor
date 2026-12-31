@@ -3,7 +3,7 @@ name = "neural-memory"
 version = "0.1.0"
 edition = "2021"
 description = "Neural-semantic vector memory as a primary perception/memory store (no_std-ready)"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "neural_memory"

@@ -3,7 +3,7 @@ name = "imu-filter"
 version = "0.1.0"
 edition = "2021"
 description = "Mahony-style 1-axis complementary filter: accel+gyro fusion + online gyro-bias calibration — no_std, deterministic, seL4-ready"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "imu_filter"

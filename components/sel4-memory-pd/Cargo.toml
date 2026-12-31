@@ -3,7 +3,7 @@ name = "microkit-memory-pd"
 version = "0.1.0"
 edition = "2021"
 description = "seL4 Cognitive (brain) PD: perception-of-state -> neural memory -> trained policy"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "microkit-memory-pd"

@@ -3,7 +3,7 @@ name = "mujoco-pendulum-policy"
 version = "0.1.0"
 edition = "2021"
 description = "no_std neural policy trained on real MuJoCo physics (InvertedPendulum)"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "mujoco_pendulum_policy"

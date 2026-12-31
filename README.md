@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20645786.svg)](https://doi.org/10.5281/zenodo.20645786)
 [![CI](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/actions/workflows/ci.yml/badge.svg)](https://github.com/aymnkadymy-hub/cognitive-robot-os-safety-governor/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/Code-AGPL--3.0--only-blue.svg)](LICENSE)
 
 A research prototype for adaptive runtime safety between an untrusted learned robot policy
 and its actuators, designed for isolated protection domains on seL4/Microkit. It studies
@@ -111,5 +111,7 @@ Companion research paper: *Verification-Preserving Adaptive Safety for Untrusted
 on a Formally Verified Microkernel*. Use [CITATION.cff](CITATION.cff) and the
 [preprint DOI](https://doi.org/10.5281/zenodo.20645786) when citing this work.
 
-Code is licensed under MIT; the accompanying paper, figures and prose documentation under
-CC BY 4.0. See [LICENSE](LICENSE).
+Current code is licensed under [AGPL-3.0-only](LICENSE). The accompanying paper, figures and
+prose documentation remain under CC BY 4.0. Previously released MIT-licensed copies retain
+their original rights; see [license scope and attribution](NOTICE.md) and the
+[original MIT notice](LICENSES/MIT-legacy.txt).

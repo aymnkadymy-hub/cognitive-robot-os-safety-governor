@@ -3,7 +3,7 @@ name = "sil-skill"
 version = "0.1.0"
 edition = "2021"
 description = "SIL: deploy any multi-joint learned skill on the OS (memory + generalized guard)"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-skill"

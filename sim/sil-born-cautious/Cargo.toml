@@ -3,7 +3,7 @@ name = "sil-born-cautious"
 version = "0.1.0"
 edition = "2021"
 description = "Born cautious: harvest hazards in simulation, transfer the safety memory, avoid the accident on first real encounter"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "sil-born-cautious"

@@ -3,7 +3,7 @@ name = "cartpole-sim"
 version = "0.1.0"
 edition = "2021"
 description = "no_std cartpole physics (the simulated robot body) — runs on seL4 and host"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "cartpole_sim"

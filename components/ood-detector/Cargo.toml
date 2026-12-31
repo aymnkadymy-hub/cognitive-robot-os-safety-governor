@@ -3,7 +3,7 @@ name = "ood-detector"
 version = "0.1.0"
 edition = "2021"
 description = "Mahalanobis out-of-distribution detector: tighten-only safety gate (when in doubt, tighten) — no_std, deterministic, seL4-ready"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "ood_detector"
