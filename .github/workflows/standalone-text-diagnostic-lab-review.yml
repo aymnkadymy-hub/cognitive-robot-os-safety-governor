@@ -1,7 +1,7 @@
 name: Standalone virtual no_std text diagnostic lab review
 on:
   push:
-    branches: [review/ci-standalone-text-diagnostic-lab-20261231]
+    branches: [review/ci-standalone-text-codec-lab-20261231]
 permissions:
   contents: read
 jobs:
@@ -20,9 +20,9 @@ jobs:
           mkdir "$RUNNER_TEMP/textlab-evidence"
           ev="$RUNNER_TEMP/textlab-evidence"
           cd experiments/standalone-text-diagnostic-lab
-          printf '%s  %s\n' c33e74c123d3acf6ee230002f6e4675182fafd6a03801ad63b5d3b5084931373 INPUT-SHA256SUMS | sha256sum -c -
+          printf '%s  %s\n' 78610d771c1007754af808786c10c3e44db8b3ba0e60361e104c9f714118d26f INPUT-SHA256SUMS | sha256sum -c -
           sha256sum -c INPUT-SHA256SUMS | tee "$ev/input-hashes.log"
-          printf '%s  %s\n' 2130c8545d8aae3b7b5036fb49693a5f8632664cf5c9ea47c5a571ea6a8ce28d lib/src/lib.rs d5930f6ca329703e87fa7a2f1a80595bf69176e8bcb5a14d29a2d8e4d0245587 diagnostic/Cargo.lock 712b54e43d8a4b5621919d436661284fece6eb2ced46117e7312b5cee4f4ae7e text-lab.system | sha256sum -c -
+          printf '%s  %s\n' 2130c8545d8aae3b7b5036fb49693a5f8632664cf5c9ea47c5a571ea6a8ce28d lib/src/lib.rs 9cfae0c5bf0cb2a430de7605ff79b517811ab7b5a2b4607cc4637bbea933e685 diagnostic/Cargo.lock 712b54e43d8a4b5621919d436661284fece6eb2ced46117e7312b5cee4f4ae7e text-lab.system 20e54ff33dc7b0ce7d98525ba9c0498c270b72e5f29f9d136bf24c7738ded24b codec/src/lib.rs | sha256sum -c -
           python3 - <<'PY_SCOPE'
           import xml.etree.ElementTree as ET
           from pathlib import Path
@@ -48,7 +48,7 @@ jobs:
           git rev-parse HEAD > "$ev/revision.txt"
           # Keep the exact standalone experiment outside the enclosing CROS Cargo workspace.
           cp -a "$GITHUB_WORKSPACE/experiments/standalone-text-diagnostic-lab" "$RUNNER_TEMP/textlab-standalone-src"
-          (cd "$RUNNER_TEMP/textlab-standalone-src"; printf '%s  %s\n' c33e74c123d3acf6ee230002f6e4675182fafd6a03801ad63b5d3b5084931373 INPUT-SHA256SUMS | sha256sum -c -; sha256sum -c INPUT-SHA256SUMS)
+          (cd "$RUNNER_TEMP/textlab-standalone-src"; printf '%s  %s\n' 78610d771c1007754af808786c10c3e44db8b3ba0e60361e104c9f714118d26f INPUT-SHA256SUMS | sha256sum -c -; sha256sum -c INPUT-SHA256SUMS)
       - name: Pinned Rust and virtual runner prerequisites
         shell: bash
         run: |
@@ -63,6 +63,9 @@ jobs:
           cd "$RUNNER_TEMP/textlab-standalone-src"
           rustc +nightly-2026-04-04 --edition 2021 --test lib/src/lib.rs -o "$RUNNER_TEMP/textlab-host-tests"
           "$RUNNER_TEMP/textlab-host-tests" > "$ev/host-run.log" 2>&1
+          rustc +nightly-2026-04-04 --edition 2021 --crate-type lib codec/src/lib.rs -o "$RUNNER_TEMP/libtextlab_codec.rlib"
+          rustc +nightly-2026-04-04 --edition 2021 --test codec/src/lib.rs -o "$RUNNER_TEMP/textlab-codec-host-tests"
+          "$RUNNER_TEMP/textlab-codec-host-tests" > "$ev/codec-host-run.log" 2>&1
       - name: Verify signed official Microkit and exact rust-sel4 sources
         shell: bash
         run: |

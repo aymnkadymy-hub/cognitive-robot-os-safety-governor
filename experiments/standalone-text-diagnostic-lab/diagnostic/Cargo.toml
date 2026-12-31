@@ -16,6 +16,8 @@ path = "src/service.rs"
 sel4-microkit = { path = "../rust-sel4/crates/sel4-microkit", default-features = false }
 educational-virtual-interfaces = { path = "../lib" }
 
+educational-diagnostic-text-codec = { path = "../codec" }
+
 [profile.release]
 panic = "abort"
 lto = true
