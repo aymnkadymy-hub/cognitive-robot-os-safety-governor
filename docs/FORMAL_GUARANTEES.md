@@ -1,6 +1,11 @@
-# Formal Guarantees — assumptions, invariants, theorems, proof sketches, and honest limits
+# Formal guarantees: conditional claims, assumptions and evidence
 
-The conditional mathematical claims and their limits are described below. The current checkout does not establish source-to-spec refinement, a completed Kani run, a corresponding seL4/QEMU boot trace, or physical-hardware validation. Reported host tests and simulation observations are separate evidence, not universal proofs.
+This document describes conditional mathematical claims, their assumptions and proof sketches.
+Read it with the [verification ledger](VERIFICATION.md) and the [independent proposition ledger](../verification/formal-math/PROPOSITION_LEDGER.md), which separate available evidence from intended proof obligations.
+
+The current checkout does not establish source-to-specification refinement, a completed Kani run,
+a corresponding seL4/QEMU boot trace or physical-hardware validation. Reported host tests and
+simulation observations are separate evidence, not universal proofs.
 
 > **Precise framing (terminology):** the core invariant is `Λ ≤ L0` (*verification-preserving*).
 > The system has two modes: *tighten-only (default)* or *bounded, evidence-based relaxation
@@ -61,16 +66,18 @@ braking at `a` stops the robot within `d − d_min` even with reaction delay `τ
 reached. Induction over cycles preserves the invariant. ∎ *(Sampled property-test evidence (not a source proof):
 `braking_guarantee_never_violates` + `bad_brain_kept_safe_in_sim`; empirically `sil-clearance`: 67 → 0.)*
 
-## 4. Beyond reactive: the value of adaptation (reported empirical observations)
-The reactive barrier (Theorem 4) only guarantees safety for **sensed** hazards (A4). **Unsensed**
-hazards (contextual: slip, tilt, a learned danger) are guaranteed by no reactive barrier and no
-reasonable fixed limit. The **incident memory** learns them from experience and tightens `Λ(c)`
-there (I2).
-- **Reported utility observation (`sil-ablation`, Pareto frontier):** the adaptive method = static-slow safety
-  (zero unsafe) at **~1.8× the liveness**, and is safe where CBF/Simplex are blind. ⇒ no
-  fixed/manual envelope achieves (safe ∧ fast) together without prior knowledge of the hazards.
+## 4. Reported observations about adaptation
+The reactive barrier claim in Theorem 4 concerns sensed hazards under A4. Unsensed hazards
+are outside that claim. The incident-memory mechanism studies adaptation of `Λ(c)` from observed
+incidents within the fixed envelope (I2).
 
-## 5. Limits of the guarantees (honest — correct scope)
+The separate [ablation reference](../results/reference/D-sil-ablation.txt) records zero unsafe
+events for the warm adaptive and static-slow configurations, with distances of 759 m and
+420 m (about 1.8 times the recorded distance). This result is specific to that simulation. It does
+not prove that all fixed alternatives are inferior or that either configuration is physically safe.
+See the [evaluation](EVALUATION.md) for conditions where the comparisons weaken.
+
+## 5. Limits of the conditional guarantees
 - **(L1) Physically unverified:** (A3) braking capability needs calibration on real hardware;
   noise/latency/slip can break the assumptions → the available evidence is **host-simulation evidence**, not
   on a physical robot.
@@ -84,11 +91,11 @@ there (I2).
   engineering responsibility outside the model.
 
 ## 6. Formal summary
-The conditional mathematical arguments (Theorems 1–4) state that any untrusted brain stays inside a
-verified envelope + clearance barrier, and that learning does not break verification — **under
-explicit assumptions (§1) and within explicit limits (§5)**. The unique value: provable,
-model-agnostic safety that adapts in data, with a safety–liveness frontier that dominates fixed
-alternatives.
+The conditional mathematical arguments (Theorems 1–4) describe envelope containment, the
+sensed-hazard barrier and adaptation under explicit assumptions (§1) and limits (§5). These
+arguments are not evidence of verified implementation-level behaviour. The reported simulation
+comparisons suggest a scenario-specific benefit from adaptation; they do not establish that
+the adaptive method dominates fixed alternatives.
 
 ---
 ## 7. Precise mathematical formulation
@@ -172,17 +179,18 @@ adversarial): `L_floor ≤ Λ_M(x) ≤ L0 ∀x`, so the verified envelope is nev
 and **the worst it can do is return the added protection (B) toward the memoryless baseline
 (`Λ = L0`)** — not below. *Proof.* `min(L0, ℓ/γ) ≤ L0` for any number of calls. ∎
 
-### 8.3 What is **not** proven (the honest limit)
+### 8.3 Limits of the proof claims
 Theorem 5′ proves **no envelope violation**, but does **not** prove the absence of an
 **unjustified approach to a real hazard before the barrier engages** for **unsensed** hazards: at
 such hazards there is no reactive barrier (A7), so memory (B) is the only protection; a wrong
 `confirm_safe` relaxes it toward `L0` ⇒ the robot may approach a *learned experiential* hazard
 **before** re-tightening. **The first incident is not prevented** — it is handled only
 **reactively** afterward (`record_incident`). What we have there is **empirical**:
-`sil-experiments §9` shows bounded, self-healing degradation (0 → 28, envelope intact), but that is
-**bounded empirical behavior, not a proof** for all sensing uncertainty.
+The recorded `sil-experiments §9` result reports an increase from 0 to 28 unsafe events while
+the envelope metric remained intact. This is a simulation observation, not evidence of proven
+robustness or demonstrated recovery across sensing uncertainties.
 
-### 8.4 The honest statement (no overclaiming)
+### 8.4 Scope of the mathematical claim
 > "A formally constrained safety envelope with **adaptive risk shaping** that **preserves hard
 > invariants** (`Λ ≤ L0` + sensed-hazard barrier) but does **not** guarantee bounded
 > **pre-barrier** behavior under all sensing uncertainties (unsensed/delayed/hidden-dynamics

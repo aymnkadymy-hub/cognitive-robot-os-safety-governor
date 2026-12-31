@@ -1,14 +1,19 @@
-# Environment & Setup
+# Environment and setup
 
-This documents the exact environment in which the committed reference results were produced, and
-how to recreate it. The **software-in-the-loop (SiL) evaluation uses a Rust toolchain and its Cargo dependencies**.
-The first dependency fetch may need network access; there is no GPU or physical-hardware
-requirement for the host experiments. The seL4/QEMU path is optional and only needed to reproduce
-the on-microkernel reflex-arc demonstration.
+This guide records the reference Rust toolchain and the setup used for the documented host
+experiments. It does not describe every detail of the original machine. The
+[committed reference outputs](../results/README.md) and [reproduction guide](REPRODUCE.md)
+explain the scope of those results.
 
-## 1. Host toolchain (required for all results)
+The software-in-the-loop evaluation uses Rust and Cargo dependencies. An initial dependency
+fetch may require network access, but these host experiments do not require a GPU or physical
+robot. The seL4/QEMU recipe is optional. The current checkout does not include a reference
+boot trace for the reported demonstration.
 
-The reference outputs were generated with:
+## 1. Host toolchain for the recorded Rust experiments
+
+The reference setup lists the following versions. The [committed toolchain log](../results/reference/00-toolchain.txt)
+records the Rust compiler; it does not separately record a Cargo version line:
 
 ```
 rustc 1.96.0 (ac68faa20 2026-05-25)
@@ -28,8 +33,9 @@ Optional host analysis tools used by `scripts/build.sh` (not needed just to repr
 
 ## 2. Reproducibility design
 
-- All randomness comes from a **fixed-seed linear congruential generator** (`Rng(seed)`) inside
-  each experiment — never from `rand`, the wall clock, or the OS.
+- The experiment design uses a fixed-seed linear congruential generator (`Rng(seed)`) rather
+  than wall-clock or operating-system randomness. The recorded outputs are not a proof that
+  all program paths behave identically on every platform.
 - The safety crates use bounded state and deterministic experiment seeds; these are design
   properties that support reproducibility, not a guarantee of identical results on every host.
 - The evaluation uses seeds `1..=40`; **every (method × environment) cell sees the same worlds**
@@ -40,8 +46,9 @@ Optional host analysis tools used by `scripts/build.sh` (not needed just to repr
 
 ## 3. Optional: seL4 / Microkit (QEMU) environment
 
-Only required for `scripts/build.sh sel4` / `reflex` (boot the Guard + Cognitive PDs on the
-verified microkernel under QEMU). The seL4 toolchain is isolated from the host using a container.
+The existing `scripts/build.sh sel4` and `reflex` recipes use this environment for the optional
+seL4/QEMU demonstration. The seL4 toolchain is isolated from the host using a container. A
+recipe is not evidence of a completed boot or implementation-level verification.
 
 ### 3a. The Microkit SDK is **not bundled** (it is ~600 MB and freely downloadable)
 ```sh
@@ -82,12 +89,13 @@ qemu-system-aarch64 -machine virt,virtualization=on -cpu cortex-a53 -m size=2G \
 # exit QEMU with Ctrl-A then X
 ```
 
-## 4. Optional: Python (training only)
+## 4. Optional Python for policy training
 
-The RL policies under [`training/`](../training/) are trained host-side (PyTorch/Stable-Baselines
-style) and exported to ONNX, then baked into Rust `weights.rs` constants. **You do not need Python
-to reproduce any safety result** — the trained weights are already committed in the crates.
-Training is provided for completeness/transparency.
+The RL policies under [`training/`](../training/) are trained on the host (PyTorch/Stable-Baselines
+style) and exported to ONNX, then stored in Rust `weights.rs` constants. Python training is
+not needed to rerun the listed Rust reference experiments because the weights are already
+committed. The separate [formal model checks](../verification/formal-math/README.md) and
+[passive simulator evidence](../verification/simulator-evidence/README.md) have their own setup requirements.
 
 ## 5. Formal-verification tooling (optional)
 
