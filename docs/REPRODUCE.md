@@ -76,6 +76,19 @@ scripts/build.sh sel4     # build + boot seL4 "hello" on QEMU (sanity)
 scripts/build.sh reflex   # build + boot Guard + Cognitive + Actuation PDs; the Guard preempts
                           # the (deliberately adversarial) brain on the verified microkernel
 ```
+The stock `sel4` mode preserves each fresh build and raw serial log in
+`kernel/build-stock-hello.*` (ignored by Git), even when a check fails.
+The observer stops its own emulator as soon as both complete source-exact
+boot and hello lines arrive in order, or after a three-second deadline.
+A separate checker requires those lines and an intact receipt showing
+intentional termination after the markers. Blank, missing, duplicated or
+truncated lines, natural exit, timeout, interruption and forced kill are not
+passes. An external hard kill may leave a partial log without a receipt.
+The image and serial hashes are recorded for inspection. This checks stock
+microkernel boot observations; it does not authenticate the SDK or establish
+that the CROS application, its IPC or control behavior ran successfully.
+The `reflex` recipe remains outside this stock check.
+
 The paper reports a QEMU demonstration, and this recipe describes the expected behavior.
 No matching boot trace is committed under `results/reference/`; a fresh run and preserved trace
 are needed to independently validate the demonstration from this checkout.

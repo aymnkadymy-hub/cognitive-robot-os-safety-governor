@@ -149,22 +149,25 @@ baremetal() {
 
 # ----- container: build and run seL4 hello on QEMU -----
 sel4() {
-  log "[seL4] build + run hello on QEMU ($BOARD)"
-  # $1/$2 are passed to the inner shell intentionally (not expanded here)
+  log "[seL4] build + observe stock hello on QEMU ($BOARD)"
+  # Keep every attempt, including build failures, under an ignored fresh path.
+  local out
+  out="$(mktemp -d "$ROOT/kernel/build-stock-hello.XXXXXXXX")"
+  printf 'Stock hello evidence: %s\n' "$out"
+  # Arguments are passed to the inner shell, which records the real status.
   # shellcheck disable=SC2016
   distrobox enter "$CONTAINER" -- bash -c '
-    set -e
-    sdk="$1"; board="$2"
+    set -euo pipefail
+    sdk="$1"; board="$2"; out="$3"
     cd "$sdk/example/hello"
-    mkdir -p build
-    make LLVM=True BUILD_DIR=build MICROKIT_BOARD="$board" MICROKIT_CONFIG=debug MICROKIT_SDK="$sdk" >/dev/null
-    echo "boot image built; running on QEMU..."
-    timeout 12 qemu-system-aarch64 -machine virt,virtualization=on -cpu cortex-a53 \
-      -m size=2G -nographic \
-      -device loader,file=build/loader.img,addr=0x70000000,cpu-num=0 2>&1 |
-      grep -iE "dropped to user space|hello, world" || true
-  ' bash "$SDK" "$BOARD"
-  ok "seL4 boots and PD prints hello"
+    mkdir -p "$out/build"
+    make LLVM=True BUILD_DIR="$out/build" MICROKIT_BOARD="$board" MICROKIT_CONFIG=debug MICROKIT_SDK="$sdk" >"$out/build.log" 2>&1
+    sha256sum "$out/build/loader.img" >"$out/image.sha256"
+    echo "boot image built; observing stock hello on QEMU..."
+    python3 "$4" "$out"
+  ' bash "$SDK" "$BOARD" "$out" "$ROOT/tools/stock-boot-evidence/observe.py"
+  python3 "$ROOT/tools/stock-boot-evidence/check.py" "$out/serial.log" "$out/observation.json"
+  ok "stock seL4 hello markers observed and emulator stopped"
 }
 
 # ----- container: build and run the reflex arc (cognitive + guard) on QEMU -----
