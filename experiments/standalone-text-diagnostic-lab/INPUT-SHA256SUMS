@@ -1,0 +1,11 @@
+bfabba6faa9ddcf9bada70e1b772c6096eb339df31a0c41d8301fc1c218efdad  ./README.md
+f1470c49a3123a2b4e7e79c380238f3777b7190eb8b05dc31e39dc483144fbba  ./check_text_lab.py
+10a7e1001b7fe87aab9612e09ae48e9f6bd17da90f2fd61c3f23905ec3245c0d  ./diagnostic/.cargo/config.toml
+d5930f6ca329703e87fa7a2f1a80595bf69176e8bcb5a14d29a2d8e4d0245587  ./diagnostic/Cargo.lock
+9dca46be249d3d407598583e210921cc33aa542f0766b2bee49d15bf9600c6ba  ./diagnostic/Cargo.toml
+1a0684e01876da50ca1e5efdf9c58c8229384659483f527314558c31df4e15bc  ./diagnostic/src/client.rs
+cb774a3f756358f1c426869fa1fe70f62f5932aaaeaa88a8a8f9f0c5df8f4915  ./diagnostic/src/service.rs
+030c6fb6f7ba2ab2342a706cd399428706e3aa48e0cf65196d61ef241303ab42  ./lib/Cargo.toml
+2130c8545d8aae3b7b5036fb49693a5f8632664cf5c9ea47c5a571ea6a8ce28d  ./lib/src/lib.rs
+41548496be2fec6e4ea084073945d0ee0938e9705dae2cacba06f678a1baa0f6  ./test_check_text_lab.py
+712b54e43d8a4b5621919d436661284fece6eb2ced46117e7312b5cee4f4ae7e  ./text-lab.system

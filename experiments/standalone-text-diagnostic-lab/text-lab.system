@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Standalone educational diagnostics only; no mapped device or shared memory. -->
+<system>
+    <protection_domain name="text-client" priority="99" stack_size="0x10000">
+        <program_image path="microkit-text-client.elf" />
+    </protection_domain>
+    <protection_domain name="text-service" priority="100" stack_size="0x10000">
+        <program_image path="microkit-text-service.elf" />
+    </protection_domain>
+    <channel>
+        <end pd="text-client" id="1" pp="true" notify="false" />
+        <end pd="text-service" id="2" pp="false" notify="false" />
+    </channel>
+</system>
