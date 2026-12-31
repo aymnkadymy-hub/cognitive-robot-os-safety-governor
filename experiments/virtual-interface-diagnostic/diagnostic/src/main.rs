@@ -154,30 +154,56 @@ fn manual_clock() -> bool {
         && t.advance(u64::MAX) == Err(ClockError::Overflow)
         && t.now() == Ok(Ticks(5))
 }
-fn metadata_presence() -> bool {
-    let mut d = fake(1, DeviceClass::Log.code());
-    let mut r = Registry::<1>::new();
+fn version_gate() -> bool {
     let id = DeviceId(1);
-    d.desc.interface_version = Metadata::Missing;
-    if r.register(&d) != Ok(id)
-        || r.mark_ready(&d) != Err(RegistryError::Metadata(MetadataError::Missing))
-    {
-        return false;
+    for version in [0, 2, u16::MAX] {
+        let mut d = fake(1, DeviceClass::Log.code());
+        let mut r = Registry::<1>::new();
+        d.desc.interface_version = Metadata::Missing;
+        if r.register(&d) != Ok(id)
+            || r.mark_ready(&d) != Err(RegistryError::Metadata(MetadataError::Missing))
+            || r.state(id) != Ok(State::Registered)
+        {
+            return false;
+        }
+        d.desc.interface_version = Metadata::Unavailable;
+        if r.mark_ready(&d) != Err(RegistryError::Metadata(MetadataError::Unavailable))
+            || r.state(id) != Ok(State::Registered)
+        {
+            return false;
+        }
+        let error = Err(RegistryError::UnsupportedVersion { id, version });
+        d.desc.interface_version = Metadata::Present(version);
+        if r.mark_ready(&d) != error
+            || r.state(id) != Ok(State::Registered)
+            || r.lookup(id) != Err(RegistryError::NotPublished(id))
+        {
+            return false;
+        }
+        d.desc.interface_version = Metadata::Present(1);
+        if r.mark_ready(&d) != Ok(()) {
+            return false;
+        }
+        d.desc.interface_version = Metadata::Present(version);
+        if r.publish(&d) != error
+            || r.state(id) != Ok(State::Ready)
+            || r.lookup(id) != Err(RegistryError::NotPublished(id))
+        {
+            return false;
+        }
+        d.desc.interface_version = Metadata::Present(1);
+        if r.publish(&d) != Ok(()) || r.state(id) != Ok(State::Published) {
+            return false;
+        }
+        let v = match r.lookup(id) {
+            Ok(v) => v,
+            Err(_) => return false,
+        };
+        if v.interface_version() != 1 || v.label() != Err(MetadataError::Missing) {
+            return false;
+        }
     }
-    d.desc.interface_version = Metadata::Unavailable;
-    if r.mark_ready(&d) != Err(RegistryError::Metadata(MetadataError::Unavailable)) {
-        return false;
-    }
-    // This is an intentional limitation observation, not compatibility proof.
-    d.desc.interface_version = Metadata::Present(u16::MAX);
-    if r.mark_ready(&d) != Ok(()) || r.publish(&d) != Ok(()) {
-        return false;
-    }
-    let v = match r.lookup(id) {
-        Ok(v) => v,
-        Err(_) => return false,
-    };
-    v.interface_version() == u16::MAX && v.label() == Err(MetadataError::Missing)
+    true
 }
 fn readiness_snapshot() -> bool {
     let mut d = MemConsole::<2>::new(DeviceId(1));
@@ -211,14 +237,14 @@ impl Handler for Diagnostic {
 
 #[protection_domain]
 fn init() -> Diagnostic {
-    debug_println!("[vdev-diag] ONLINE standalone no_std virtual mock services");
+    debug_println!("[vdev-diag] ONLINE standalone no_std virtual mock services V2");
     let checks = [
         ("registry_lifecycle", registry_lifecycle()),
         ("descriptor_bounds", descriptor_bounds()),
         ("console_fifo", console_bytes()),
         ("log_fifo", log_bytes()),
         ("manual_clock", manual_clock()),
-        ("metadata_presence_not_compatibility", metadata_presence()),
+        ("version_gate_accept_1_reject_0_2_65535", version_gate()),
         ("readiness_snapshot_not_live", readiness_snapshot()),
         (
             "descriptive_identity_not_authentication",

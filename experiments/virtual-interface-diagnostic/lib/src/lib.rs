@@ -15,7 +15,7 @@
 //! 3. `mem`: in-memory adapters for tests and demos.
 //!
 //! Property: `Registry::lookup` succeeds only for a supported class with permitted
-//! capabilities and a known interface version, whose device reported ready during
+//! capabilities and the explicitly supported interface version 1, whose device reported ready during
 //! `publish`. Equal call sequences with equal device answers give equal results, and a
 //! failed call changes nothing. Readiness is sampled, not monitored: the owner must call
 //! `stop` if a published device later goes offline.
@@ -132,6 +132,7 @@ pub enum State { Registered, Ready, Published, Stopped }
 pub enum RegistryError {
     UnsupportedClass(u16),
     InvalidCapabilities(DeviceId),
+    UnsupportedVersion { id: DeviceId, version: u16 },
     DuplicateId(DeviceId),
     CapacityExhausted,
     UnknownId(DeviceId),
@@ -237,7 +238,10 @@ impl<const N: usize> Registry<N> {
         if desc.class_code != entry.desc.class_code || desc.capabilities != entry.desc.capabilities {
             return Err(RegistryError::IdentityMismatch(desc.id));
         }
-        desc.interface_version.get()?;
+        let version = desc.interface_version.get()?;
+        if version != 1 {
+            return Err(RegistryError::UnsupportedVersion { id: desc.id, version });
+        }
         if !device.is_ready() {
             return Err(RegistryError::DeviceNotReady(desc.id));
         }
@@ -508,10 +512,12 @@ mod tests {
         dev.desc.interface_version = Metadata::Unavailable;
         assert_eq!(reg.mark_ready(&dev), Err(RegistryError::Metadata(MetadataError::Unavailable)));
         dev.desc.interface_version = Metadata::Present(2);
+        assert_eq!(reg.mark_ready(&dev), Err(RegistryError::UnsupportedVersion { id: DeviceId(1), version: 2 }));
+        dev.desc.interface_version = Metadata::Present(1);
         assert_eq!(reg.mark_ready(&dev), Ok(()));
         assert_eq!(reg.publish(&dev), Ok(()));
         let view = reg.lookup(DeviceId(1)).unwrap();
-        assert_eq!((view.interface_version(), view.label()), (2, Err(MetadataError::Missing)));
+        assert_eq!((view.interface_version(), view.label()), (1, Err(MetadataError::Missing)));
     }
 
     fn apply(reg: &mut Registry<1>, op: usize, dev: &Fake) -> Result<(), RegistryError> {

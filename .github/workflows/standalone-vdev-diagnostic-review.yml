@@ -1,7 +1,7 @@
 name: Standalone virtual no_std mock diagnostic review
 on:
   push:
-    branches: [review/ci-standalone-virtual-interface-diagnostic-20261231]
+    branches: [review/ci-standalone-vdev-v2-version-gate-20261231]
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
           ev="$RUNNER_TEMP/vdev-evidence"
           cd experiments/virtual-interface-diagnostic
           sha256sum -c INPUT-SHA256SUMS | tee "$ev/input-hashes.log"
-          printf '%s  %s\n' 77b10d2204b834b1ccd2c34512b002cb2a9a97735137b4b043ebb1e7f761b9c7 lib/src/lib.rs d5930f6ca329703e87fa7a2f1a80595bf69176e8bcb5a14d29a2d8e4d0245587 diagnostic/Cargo.lock acb499ac1fe75c53f9ef180e06016ef69a42d9ab36685b8f3de39c744819da68 diagnostic.system | sha256sum -c -
+          printf '%s  %s\n' 2130c8545d8aae3b7b5036fb49693a5f8632664cf5c9ea47c5a571ea6a8ce28d lib/src/lib.rs d5930f6ca329703e87fa7a2f1a80595bf69176e8bcb5a14d29a2d8e4d0245587 diagnostic/Cargo.lock acb499ac1fe75c53f9ef180e06016ef69a42d9ab36685b8f3de39c744819da68 diagnostic.system | sha256sum -c -
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           root=ET.parse('diagnostic.system').getroot()
