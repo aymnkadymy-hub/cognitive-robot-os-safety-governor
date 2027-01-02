@@ -23,8 +23,20 @@ The educational baseline came from the frozen public source history at commit [3
 
 The frozen classroom configuration does not have an independently owned reporting component. Its existing report is emitted by an application component participating in the original control path. A new guest reporting event was therefore not introduced: the next integration attempt stopped at this source-boundary finding.
 
-A legitimate next classroom research question is whether an independent reporting component in a **separate harmless, non-actuating text/data example** can expose an opaque completion event to a read-only observer, while the original application's report remains unchanged. This is proposed work only. It does not require changing the existing control program, adding a real device interface, or changing scheduling priorities.
+A legitimate next classroom research question is whether an independent reporting component in a **separate harmless, non-actuating text/data example** can expose an opaque completion event to a read-only observer. The standalone follow-up below addresses this restricted reporting question; it does not integrate the original application's report. No existing control program, real device interface, or scheduling priority was changed.
 
 Acceptance would require an actual virtual run, evidence that the receipt corresponds to an observed event, exact comparison with an unmodified baseline report, and rejection of missing, duplicate, malformed or premature evidence. The eventual report should distinguish what was observed from any timing, provenance or isolation guarantees it cannot establish.
+
+## Separate inert text-reporting follow-up
+
+A new standalone educational fixture used two independent neutral text producers and a read-only observer over disjoint synthetic record regions. The observer reported a receipt only after both records in a round, and successful completion only after two final neutral acknowledgments. It did not include the original CROS application or access its data.
+
+- **Two actual executions of one corrected QEMU image:** 12/12 accepted records, six receipts and two final acknowledgments in each. Source arrival order varied between executions. The receipt barrier deliberately grouped rounds; the observed order is not evidence of scheduler overlap, timing guarantees or independent build replication.
+- **One separately built malformed-record fixture:** six valid records and three receipts before refusal of source 1 in zero-based round 3; no final acknowledgments and no success marker. This is one record-validation negative case, not a general security assessment.
+- **Retained initial failures:** both initial positive captures and the initial malformed capture were rejected by the strict evidence checker because competing serial writers fragmented report lines. Terminal markers alone were not accepted. A reporting-only revision used a single observer serial writer and final neutral receipt acknowledgments; the educational mappings and priorities remained unchanged. Twelve offline altered copies of corrected evidence were rejected, not twelve additional guest runs.
+
+All six host processes returned bounded timeout 124 after terminal observations; this is not normal guest shutdown. The corrected aggregate and raw-record ordering were independently reviewed within their stated scope.
+
+A separately validated offline, read-only evidence viewer displays the actual corrected neutral report excerpts and derived aggregates, retains the rejected-capture status, and checks locally supplied log/receipt consistency. The viewer passed 24 core checks, including malformed or incomplete evidence rejection and aggregate-only export, and browser checks for desktop/mobile rendering, matching and mismatched imports, invalid data, and export. No HTTP(S) requests or page errors were observed in the browser test. These are viewer/evidence-integrity checks, not additional guest runs or proof of provenance. Neither the private captures nor the viewer package is bundled in this repository.
 
 These results are separate experimental observations, not newly counted production-readiness KPIs or a change to historical evaluation totals.
