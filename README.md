@@ -55,7 +55,7 @@ In the [evaluation](docs/EVALUATION.md), the cold adaptive method recorded fewer
 
 The repository contains sampled property tests, Kani bounded model-checking harnesses and mathematical proof sketches. The [verification ledger](docs/VERIFICATION.md), [formal assumptions and guarantees](docs/FORMAL_GUARANTEES.md) and [proposition ledger](verification/formal-math/PROPOSITION_LEDGER.md) describe the scope of each kind of evidence.
 
-Current CI runs host tests, selected reference-output comparisons, independent abstract mathematical checks and a separate passive simulator job. It does not run Kani or seL4/QEMU, and does not establish source-to-specification refinement. The paper reports a seL4/QEMU demonstration; this checkout does not contain the corresponding reference boot trace. Physical-hardware validation and on-target timing remain outstanding.
+Current CI runs host tests, selected reference-output comparisons, independent abstract mathematical checks and a separate passive simulator job. It does not run Kani or seL4/QEMU, and does not establish source-to-specification refinement. The paper reports a seL4/QEMU demonstration; this checkout does not contain the corresponding reference boot trace. A separately executed classroom-only QEMU follow-up is summarised in [classroom virtual evidence](docs/CLASSROOM_VIRTUAL_EVIDENCE.md). It reports scoped software observations, not a new CI gate or independent validation of the safety governor. Physical-hardware validation and on-target timing remain outstanding.
 
 ## Reproduce the host results
 
