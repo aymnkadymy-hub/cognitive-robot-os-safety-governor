@@ -15,6 +15,10 @@
 
 ---
 
+For the version-specific research record, start with the [v2 reader's guide](docs/v2/READER_GUIDE.md). It distinguishes the earlier preprint, the reported v2 protocol and its archived results, development choices, and the separate post-hoc analysis. These are historical research records, not a new verification or deployment claim.
+
+---
+
 ## 1. What this is (precise positioning)
 
 This is **not** a replacement for ROS 2 and not a general-purpose robot OS. The core contribution
