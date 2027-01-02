@@ -39,4 +39,14 @@ All six host processes returned bounded timeout 124 after terminal observations;
 
 A separately validated offline, read-only evidence viewer displays the actual corrected neutral report excerpts and derived aggregates, retains the rejected-capture status, and checks locally supplied log/receipt consistency. The viewer passed 24 core checks, including malformed or incomplete evidence rejection and aggregate-only export, and browser checks for desktop/mobile rendering, matching and mismatched imports, invalid data, and export. No HTTP(S) requests or page errors were observed in the browser test. These are viewer/evidence-integrity checks, not additional guest runs or proof of provenance. Neither the private captures nor the viewer package is bundled in this repository.
 
+## Separate bounded neutral diagnostic retention
+
+A standalone, in-memory educational text journal explored an explicit three-record retention limit, refusal without silent overwrite, versioned read-only snapshots, and explicit owner rollover with sequence continuity. It did not include the CROS application, any physical interface, or a persistent storage service.
+
+- **Host software:** nine journal tests passed. An independent byte parser decoded five emitted snapshots and rejected 16 malformed snapshot copies.
+- **One actual positive virtual run:** all five observer-captured snapshots matched the independently decoded host bytes exactly. The full-append refusal and invalid-text refusal retained identical snapshot bytes; explicit rollover cleared the retained records, advanced the epoch, and preserved sequence continuity before accepting new text.
+- **One separate malformed-snapshot virtual run:** four valid snapshots matched the host bytes, then the unsupported snapshot version was explicitly refused at the final phase, with no success marker. Eleven offline altered serial evidence copies were rejected separately; they were not additional guest executions.
+
+Both virtual processes returned bounded host timeout 124 after terminal observations, not normal guest shutdown. The results were independently reviewed in this restricted scope. They do not establish durable storage, crash recovery, authenticated data, general security, integration with the original application, physical operation, timing guarantees, or production safety. The new raw evidence and executable images are not bundled here.
+
 These results are separate experimental observations, not newly counted production-readiness KPIs or a change to historical evaluation totals.
